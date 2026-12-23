@@ -772,16 +772,57 @@
         tr.appendChild(typeTd);
 
         const inputs = {};
-        for (const l of state.langs) {
+                state.langs.forEach((l, colIdx) => {
           const td = document.createElement("td");
           const inp = document.createElement("input");
           inp.type = "text";
           inp.placeholder = l.name;
           inp.value = entry[l.key] || "";
+          inp.addEventListener("paste", (ev) => {
+            const raw = (ev.clipboardData || window.clipboardData).getData("text") || "";
+            if (!raw.includes("\t") && !raw.includes("\n")) return;
+            ev.preventDefault();
+            const lines = raw
+              .split(/\r?\n/)
+              .map((line) => line.split("\t").map((cell) => cell.trim()))
+              .filter((cells) => cells.some(Boolean));
+            if (lines.length === 0) return;
+
+            if (lines.length === 1) {
+              lines[0].forEach((val, offset) => {
+                const target = state.langs[colIdx + offset];
+                if (target && inputs[target.key]) inputs[target.key].value = val;
+              });
+              setStatus("Celdas repartidas en cada idioma. Revisa y pulsa Guardar.");
+              return;
+            }
+
+            let added = 0;
+            for (const cells of lines) {
+              if (colIdx === 0 && normalize(cells[0]) === normalize(state.langs[0].name)) continue;
+              const values = {};
+              state.langs.forEach((lang, idx) => {
+                values[lang.key] = idx >= colIdx ? (cells[idx - colIdx] || "") : "";
+              });
+              if (Object.values(values).filter(Boolean).length >= 2) {
+                state.entries.unshift({ id: Date.now() + added, type: sel.value, ...values });
+                added++;
+              }
+            }
+            if (added > 0) {
+              editingEntryId = null;
+              saveState();
+              renderGlossary();
+              updateTopInputColors();
+              state.rows.forEach((_, idx) => syncRowDom(idx));
+              setStatus(`Se agregaron ${added} filas desde la tabla.`);
+            }
+          });
           inputs[l.key] = inp;
           td.appendChild(inp);
           tr.appendChild(td);
-        }
+        });
+
 
         const actTd = document.createElement("td");
         actTd.className = "cell-actions";
