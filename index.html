@@ -718,72 +718,132 @@
     const dialog = document.getElementById("glossary-dialog");
     const searchInput = document.getElementById("glossary-search");
 
-    function renderGlossary() {
+        function renderGlossary() {
       const q = normalize(searchInput.value);
       const thead = document.getElementById("glossary-thead");
       const tbody = document.getElementById("glossary-tbody");
       thead.innerHTML = `<tr><th>Tipo</th>${state.langs.map((l) => `<th>${escapeHtml(l.name)}</th>`).join("")}<th>Acciones</th></tr>`;
       tbody.innerHTML = "";
 
+      const barTr = document.createElement("tr");
+      const barTd = document.createElement("td");
+      barTd.colSpan = state.langs.length + 2;
+      const bar = document.createElement("div");
+      bar.className = "cell-actions";
+
+      const addRowBtn = document.createElement("button");
+      addRowBtn.type = "button";
+      addRowBtn.className = "btn-primary btn-mini";
+      addRowBtn.textContent = "+ Agregar palabra / oración";
+      addRowBtn.addEventListener("click", () => {
+        editingEntryId = "__new__";
+        renderGlossary();
+      });
+
+      const addColBtn = document.createElement("button");
+      addColBtn.type = "button";
+      addColBtn.className = "btn-neutral btn-mini";
+      addColBtn.textContent = "+ Agregar idioma";
+      addColBtn.addEventListener("click", () => {
+        const name = prompt("Nombre del nuevo idioma o variante:");
+        if (!name || !name.trim()) return;
+        const color = PALETTE[state.langs.length % PALETTE.length];
+        const key = `lang_${Date.now()}`;
+        state.langs.push({ key, name: name.trim(), ...color });
+        state.rows.forEach((r) => { r[key] = ""; });
+        saveState();
+        renderAll();
+        renderGlossary();
+      });
+
+      bar.appendChild(addRowBtn);
+      bar.appendChild(addColBtn);
+      barTd.appendChild(bar);
+      barTr.appendChild(barTd);
+      tbody.appendChild(barTr);
+
+      function buildEditorRow(entry, isNew) {
+        const tr = document.createElement("tr");
+        const typeTd = document.createElement("td");
+        const sel = document.createElement("select");
+        sel.innerHTML = `<option value="palabra">Palabra</option><option value="oracion">Oración</option>`;
+        sel.value = entry.type === "oracion" ? "oracion" : "palabra";
+        typeTd.appendChild(sel);
+        tr.appendChild(typeTd);
+
+        const inputs = {};
+        for (const l of state.langs) {
+          const td = document.createElement("td");
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.placeholder = l.name;
+          inp.value = entry[l.key] || "";
+          inputs[l.key] = inp;
+          td.appendChild(inp);
+          tr.appendChild(td);
+        }
+
+        const actTd = document.createElement("td");
+        actTd.className = "cell-actions";
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "btn-primary btn-mini";
+        saveBtn.textContent = "Guardar";
+        saveBtn.addEventListener("click", () => {
+          const values = {};
+          for (const l of state.langs) values[l.key] = inputs[l.key].value.trim();
+          if (Object.values(values).filter(Boolean).length < 2) {
+            setStatus("Escribe al menos dos idiomas para guardar.");
+            return;
+          }
+          if (isNew) {
+            state.entries.unshift({ id: Date.now(), type: sel.value, ...values });
+          } else {
+            entry.type = sel.value;
+            Object.assign(entry, values);
+          }
+          editingEntryId = null;
+          saveState();
+          renderGlossary();
+          updateTopInputColors();
+          state.rows.forEach((_, idx) => syncRowDom(idx));
+          setStatus(isNew ? "Agregado al glosario." : "Entrada del glosario actualizada.");
+        });
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn-neutral btn-mini";
+        cancelBtn.textContent = "Cancelar";
+        cancelBtn.addEventListener("click", () => {
+          editingEntryId = null;
+          renderGlossary();
+        });
+
+        actTd.appendChild(saveBtn);
+        actTd.appendChild(cancelBtn);
+        tr.appendChild(actTd);
+        return tr;
+      }
+
+      if (editingEntryId === "__new__") {
+        tbody.appendChild(buildEditorRow({ type: "palabra" }, true));
+      }
+
       const filtered = state.entries.filter((e) =>
         !q || state.langs.some((l) => normalize(e[l.key]).includes(q))
       );
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${state.langs.length + 2}" style="color:#64748b;text-align:center;">No hay registros guardados todavía.</td></tr>`;
+      if (filtered.length === 0 && editingEntryId !== "__new__") {
+        const emptyTr = document.createElement("tr");
+        emptyTr.innerHTML = `<td colspan="${state.langs.length + 2}" style="color:#64748b;text-align:center;">No hay registros guardados todavía.</td>`;
+        tbody.appendChild(emptyTr);
         return;
       }
 
       for (const entry of filtered) {
-        const tr = document.createElement("tr");
         if (editingEntryId === entry.id) {
-          const typeTd = document.createElement("td");
-          const sel = document.createElement("select");
-          sel.innerHTML = `<option value="palabra">Palabra</option><option value="oracion">Oración</option>`;
-          sel.value = entry.type === "oracion" ? "oracion" : "palabra";
-          typeTd.appendChild(sel);
-          tr.appendChild(typeTd);
-
-          const inputs = {};
-          for (const l of state.langs) {
-            const td = document.createElement("td");
-            const inp = document.createElement("input");
-            inp.type = "text";
-            inp.value = entry[l.key] || "";
-            inputs[l.key] = inp;
-            td.appendChild(inp);
-            tr.appendChild(td);
-          }
-
-          const actTd = document.createElement("td");
-          actTd.className = "cell-actions";
-          const saveBtn = document.createElement("button");
-          saveBtn.type = "button";
-          saveBtn.className = "btn-primary btn-mini";
-          saveBtn.textContent = "Guardar";
-          saveBtn.addEventListener("click", () => {
-            entry.type = sel.value;
-            for (const l of state.langs) entry[l.key] = inputs[l.key].value.trim();
-            editingEntryId = null;
-            saveState();
-            renderGlossary();
-            updateTopInputColors();
-            state.rows.forEach((_, idx) => syncRowDom(idx));
-            setStatus("Entrada del glosario actualizada.");
-          });
-
-          const cancelBtn = document.createElement("button");
-          cancelBtn.type = "button";
-          cancelBtn.className = "btn-neutral btn-mini";
-          cancelBtn.textContent = "Cancelar";
-          cancelBtn.addEventListener("click", () => {
-            editingEntryId = null;
-            renderGlossary();
-          });
-
-          actTd.appendChild(saveBtn);
-          actTd.appendChild(cancelBtn);
-          tr.appendChild(actTd);
+          tbody.appendChild(buildEditorRow(entry, false));
         } else {
+          const tr = document.createElement("tr");
           const cells = state.langs.map((l) => `<td>${escapeHtml(entry[l.key] || "—")}</td>`).join("");
           tr.innerHTML = `<td><span class="badge">${entry.type === "oracion" ? "Oración" : "Palabra"}</span></td>${cells}<td><div class="cell-actions"><button type="button" class="btn-neutral btn-mini btn-edit">Editar</button><button type="button" class="btn-soft btn-mini btn-del">Borrar</button></div></td>`;
           tr.querySelector(".btn-edit").addEventListener("click", () => {
@@ -797,10 +857,11 @@
             updateTopInputColors();
             state.rows.forEach((_, idx) => syncRowDom(idx));
           });
+          tbody.appendChild(tr);
         }
-        tbody.appendChild(tr);
       }
     }
+
 
 
     document.getElementById("btn-glossary").addEventListener("click", () => {
