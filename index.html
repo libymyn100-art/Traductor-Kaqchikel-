@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traductor de Kaqchikel</title>
+  <link rel="icon" type="image/png" href="icono.png" />
+  <link rel="apple-touch-icon" href="icono.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --border: #d5dce6;
+      --text: #111827;
+      --muted: #64748b;
+      --es: #1e3a5f;
+      --occ: #0f6b53;
+      --txt-linked: #111827;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .panel-title { margin: 0 0 12px; font-size: 1rem; font-weight: 700; }
+
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-stack textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .input-stack textarea:focus {
+      outline: 2px solid #60a5fa;
+      border-color: transparent;
+    }
+    .link-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .type-group,
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(0.95); }
+    .btn-primary { background: var(--es); color: #fff; }
+    .btn-soft { background: #fde8c8; color: #6b3d0e; }
+    .btn-neutral { background: #e2e8f0; color: var(--text); }
+
+    .variant-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .variant-header {
+      color: #fff;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-rename {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .variant-body { padding: 12px 16px 14px; }
+    .variant-sub { margin: 0 0 10px; font-size: 0.84rem; color: var(--muted); }
+    .rows { display: flex; flex-direction: column; gap: 8px; }
+
+    .row-item {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .row-num {
+      padding-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .row-box {
+      position: relative;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #f8fafc;
+      min-height: 38px;
+    }
+
+    .row-highlight,
+    .row-input {
+      width: 100%;
+      margin: 0;
+      padding: 8px 11px;
+      font: inherit;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border: none;
+      background: transparent;
+    }
+
+    .row-highlight { pointer-events: none; min-height: 38px; }
+
+    .row-input {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      resize: none;
+      overflow: hidden;
+      color: transparent;
+      caret-color: var(--text);
+    }
+
+    .row-input::placeholder { color: #94a3b8; }
+    .row-input:focus { outline: 2px solid #93c5fd; border-radius: 9px; }
+
+    mark {
+      border-radius: 5px;
+      padding: 0 2px;
+      color: var(--txt-linked);
+    }
+
+    .row-actions,
+    .bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--occ);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    dialog {
+      width: min(860px, 95vw);
+      max-height: 85vh;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+
+    .glossary-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .glossary-top input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .table-wrap { overflow-x: auto; max-height: 60vh; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #f1f5f9; position: sticky; top: 0; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+         <img src="icono.png" alt="Traductor de Kaqchikel" width="46" height="46" style="border-radius:11px;object-fit:cover;" />
+        <rect width="64" height="64" rx="14" fill="#1e3a5f"/>
+        <rect x="10" y="12" width="26" height="20" rx="5" fill="#10b981"/>
+        <rect x="28" y="30" width="26" height="20" rx="5" fill="#f59e0b"/>
+        <path d="M22 42c0-5 4-9 9-9" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M42 22c0 5-4 9-9 9" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Traductor y Glosario de Kaqchikel</h1>
+        <p>Vincula palabras u oraciones entre idiomas y variantes.</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2 class="panel-title">Ingresar texto para vincular</h2>
+      <div class="input-stack" id="top-inputs"></div>
+      <div class="link-controls">
+        <div class="type-group">
+          <label><input type="radio" name="entryType" value="palabra" checked /> Palabra</label>
+          <label><input type="radio" name="entryType" value="oracion" /> Oración</label>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-neutral" id="btn-add-lang">+ Agregar idioma</button>
+          <button type="button" class="btn-neutral" id="btn-clear-top">Limpiar cuadros</button>
+          <button type="button" class="btn-primary" id="btn-link">Vincular y guardar</button>
+        </div>
+      </div>
+      <div class="status" id="status-msg"></div>
+    </section>
+
+    <section id="variants-container" style="display:flex;flex-direction:column;gap:14px;"></section>
+
+    <div class="row-actions">
+      <button type="button" class="btn-soft" id="btn-remove-row">Eliminar última frase</button>
+    </div>
+
+    <div class="bottom-actions">
+      <button type="button" class="btn-neutral" id="btn-glossary">Glosario</button>
+      <button type="button" class="btn-neutral" id="btn-sync">Sincronizar Firebase</button>
+      <button type="button" class="btn-neutral" id="btn-backup">Backup</button>
+      <button type="button" class="btn-neutral" id="btn-restore">Restaurar backup</button>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden />
+    </div>
+  </div>
+
+  <dialog id="glossary-dialog">
+    <div class="glossary-top">
+      <h2 style="margin:0;font-size:1.1rem;">Glosario vinculado</h2>
+      <input type="search" id="glossary-search" placeholder="Buscar palabra u oración..." />
+      <button type="button" class="btn-neutral" id="btn-close-glossary">Cerrar</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="glossary-thead"></thead>
+        <tbody id="glossary-tbody"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "kaqchikel_traductor_v2";
+    const FIREBASE_KEY = "kaqchikel_firebase_url_v1";
+    const PALETTE = [
+      { head: "#1e3a5f", txt: "#111827", hl: "#dbeafe" },
+      { head: "#0f6b53", txt: "#1d4ed8", hl: "#d1fae5" },
+      { head: "#5b3a7d", txt: "#dc2626", hl: "#ede9fe" },
+      { head: "#8c5319", txt: "#15803d", hl: "#fef3c7" },
+      { head: "#0f766e", txt: "#6d28d9", hl: "#ccfbf1" },
+      { head: "#9f1239", txt: "#0369a1", hl: "#ffe4e6" }
+    ];
+
+    function defaultLangs() {
+      return [
+        { key: "es", name: "Español", ...PALETTE[0] },
+        { key: "occ", name: "Kaqchikel occidental", ...PALETTE[1] },
+        { key: "cen", name: "Kaqchikel central", ...PALETTE[2] },
+        { key: "ori", name: "Kaqchikel oriental", ...PALETTE[3] }
+      ];
+    }
+
+    function emptyRow(langs) {
+      const row = {};
+      for (const l of langs) row[l.key] = "";
+      return row;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("kaqchikel_traductor_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const langs = Array.isArray(parsed.langs) && parsed.langs.length > 0 ? parsed.langs : defaultLangs();
+          const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+          const rows = Array.isArray(parsed.rows) && parsed.rows.length > 0
+            ? parsed.rows
+            : [emptyRow(langs), emptyRow(langs), emptyRow(langs), emptyRow(langs)];
+          return { langs, entries, rows, updatedAt: parsed.updatedAt || 0 };
+        }
+      } catch (_) {}
+      const langs = defaultLangs();
+      return {
+        langs,
+        entries: [],
+        rows: [emptyRow(langs), emptyRow(langs), emptyRow(langs), emptyRow(langs)],
+        updatedAt: 0
+      };
+    }
+
+    const state = loadState();
+    const topDraft = {};
+    let pushTimer = null;
+    let streamSource = null;
+
+    function getFirebaseEndpoint() {
+      const raw = (localStorage.getItem(FIREBASE_KEY) || "").trim().replace(/\/+$/, "");
+      if (!raw) return "";
+      return raw.endsWith(".json") ? raw : `${raw}/traductor_kaqchikel.json`;
+    }
+
+    function applyRemoteData(remote, showMsg) {
+      if (!remote || typeof remote !== "object") return;
+      if ((remote.updatedAt || 0) <= (state.updatedAt || 0)) return;
+      state.langs = Array.isArray(remote.langs) && remote.langs.length > 0 ? remote.langs : state.langs;
+      state.entries = Array.isArray(remote.entries) ? remote.entries : [];
+      state.rows = Array.isArray(remote.rows) && remote.rows.length > 0
+        ? remote.rows
+        : [emptyRow(state.langs), emptyRow(state.langs), emptyRow(state.langs), emptyRow(state.langs)];
+      state.updatedAt = remote.updatedAt;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (document.getElementById("glossary-dialog").open) renderGlossary();
+      if (showMsg) setStatus("Actualizado automáticamente desde Firebase.");
+    }
+
+    async function pushToFirebase(showMsg) {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint) return;
+      try {
+        const res = await fetch(endpoint, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error();
+        if (showMsg) setStatus("Sincronizado con Firebase.");
+      } catch (_) {
+        if (showMsg) setStatus("No se pudo conectar con Firebase. Revisa la URL y las reglas.");
+      }
+    }
+
+    async function pullFromFirebase(showMsg) {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint) return;
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) return;
+        const remote = await res.json();
+        applyRemoteData(remote, showMsg);
+      } catch (_) {}
+    }
+
+    function connectFirebaseStream() {
+      if (streamSource) {
+        streamSource.close();
+        streamSource = null;
+      }
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint || typeof EventSource === "undefined") return;
+      try {
+        streamSource = new EventSource(endpoint);
+        const onEvent = (ev) => {
+          try {
+            const payload = JSON.parse(ev.data);
+            if (payload && payload.data) applyRemoteData(payload.data, true);
+          } catch (_) {}
+        };
+        streamSource.addEventListener("put", onEvent);
+        streamSource.addEventListener("patch", onEvent);
+      } catch (_) {}
+    }
+
+    function saveState(pushRemote = true) {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (pushRemote && getFirebaseEndpoint()) {
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => pushToFirebase(false), 700);
+      }
+    }
+
+    function normalize(text) {
+      return (text || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById("status-msg");
+      el.textContent = msg;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => { el.textContent = ""; }, 3500);
+    }
+    function updateTopInputColors() {
+      for (const lang of state.langs) {
+        const el = document.getElementById(`in-${lang.key}`);
+        if (!el) continue;
+        const needle = normalize(el.value);
+        const isLinked = Boolean(
+          needle && state.entries.some((entry) => normalize(entry[lang.key]) === needle)
+        );
+        el.style.color = isLinked ? "var(--txt-linked)" : lang.txt;
+      }
+    }
+
+    function renderTopInputs() {
+      const wrap = document.getElementById("top-inputs");
+      wrap.innerHTML = "";
+      for (const lang of state.langs) {
+        const ta = document.createElement("textarea");
+        ta.id = `in-${lang.key}`;
+        ta.placeholder = `Pega aquí el texto en ${lang.name}...`;
+        ta.value = topDraft[lang.key] || "";
+        ta.addEventListener("input", () => {
+          topDraft[lang.key] = ta.value;
+          updateTopInputColors();
+        });
+        wrap.appendChild(ta);
+      }
+      updateTopInputColors();
+    }
+
+    function buildHighlightedHtml(text, langKey, hlColor) {
+      if (!text) return "";
+      const terms = [];
+      for (const entry of state.entries) {
+        const val = (entry[langKey] || "").trim();
+        if (val) terms.push(val);
+      }
+      const uniqueTerms = [...new Set(terms)].sort((a, b) => b.length - a.length);
+      if (uniqueTerms.length === 0) return escapeHtml(text);
+
+      const boundaryLeft = "(^|[^\\p{L}\\p{N}'’])";
+      const boundaryRight = "(?=$|[^\\p{L}\\p{N}'’])";
+      const regex = new RegExp(`${boundaryLeft}(${uniqueTerms.map(escapeRegExp).join("|")})${boundaryRight}`, "giu");
+
+      let result = "";
+      let lastIndex = 0;
+      for (const match of text.matchAll(regex)) {
+        const prefix = match[1];
+        const word = match[2];
+        const wordStart = match.index + prefix.length;
+        result += escapeHtml(text.slice(lastIndex, wordStart));
+        result += `<mark style="background:${hlColor};color:var(--txt-linked)">${escapeHtml(word)}</mark>`;
+        lastIndex = wordStart + word.length;
+      }
+      result += escapeHtml(text.slice(lastIndex));
+      return result;
+    }
+
+    function renderVariants() {
+      const container = document.getElementById("variants-container");
+      container.innerHTML = "";
+
+      state.langs.forEach((lang, idx) => {
+        const card = document.createElement("div");
+        card.className = "variant-card";
+
+        const header = document.createElement("div");
+        header.className = "variant-header";
+        header.style.background = lang.head;
+
+        const title = document.createElement("span");
+        title.textContent = `${idx + 1} · ${lang.name.toUpperCase()}`;
+
+        const renameBtn = document.createElement("button");
+        renameBtn.type = "button";
+        renameBtn.className = "btn-rename";
+        renameBtn.textContent = "Cambiar idioma";
+        renameBtn.addEventListener("click", () => {
+          const nextName = prompt("Nuevo nombre para este idioma o variante:", lang.name);
+          if (!nextName || !nextName.trim()) return;
+          lang.name = nextName.trim();
+          saveState();
+          renderAll();
+        });
+
+        header.appendChild(title);
+        header.appendChild(renameBtn);
+
+        const body = document.createElement("div");
+        body.className = "variant-body";
+
+        const sub = document.createElement("p");
+        sub.className = "variant-sub";
+        sub.textContent = `Escribe aquí tus frases en ${lang.name}.`;
+
+        const rowsDiv = document.createElement("div");
+        rowsDiv.className = "rows";
+
+        state.rows.forEach((row, rowIndex) => {
+          const item = document.createElement("div");
+          item.className = "row-item";
+
+          const num = document.createElement("div");
+          num.className = "row-num";
+          num.textContent = `${rowIndex + 1}.`;
+
+          const box = document.createElement("div");
+          box.className = "row-box";
+
+          const hl = document.createElement("div");
+          hl.className = "row-highlight";
+          hl.style.color = lang.txt;
+          hl.dataset.lang = lang.key;
+          hl.dataset.row = String(rowIndex);
+          hl.innerHTML = buildHighlightedHtml(row[lang.key] || "", lang.key, lang.hl);
+
+          const ta = document.createElement("textarea");
+          ta.className = "row-input";
+          ta.rows = 1;
+          ta.placeholder = `Escribe la frase en ${lang.name}...`;
+          ta.value = row[lang.key] || "";
+          ta.dataset.lang = lang.key;
+          ta.dataset.row = String(rowIndex);
+          ta.addEventListener("input", () => handleRowInput(rowIndex, lang.key, ta.value));
+
+          box.appendChild(hl);
+          box.appendChild(ta);
+          item.appendChild(num);
+          item.appendChild(box);
+          rowsDiv.appendChild(item);
+        });
+
+        body.appendChild(sub);
+        body.appendChild(rowsDiv);
+        card.appendChild(header);
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+    }
+    function syncRowDom(rowIndex) {
+      for (const lang of state.langs) {
+        const val = state.rows[rowIndex][lang.key] || "";
+        const ta = document.querySelector(`.row-input[data-row="${rowIndex}"][data-lang="${lang.key}"]`);
+        const hl = document.querySelector(`.row-highlight[data-row="${rowIndex}"][data-lang="${lang.key}"]`);
+        if (ta && ta.value !== val) ta.value = val;
+        if (hl) hl.innerHTML = buildHighlightedHtml(val, lang.key, lang.hl);
+      }
+    }
+
+    function handleRowInput(rowIndex, langKey, value) {
+      state.rows[rowIndex][langKey] = value;
+      const needle = normalize(value);
+      if (needle) {
+        const match = state.entries.find((entry) => normalize(entry[langKey]) === needle);
+        if (match) {
+          for (const other of state.langs) {
+            if (other.key !== langKey && match[other.key]) {
+              state.rows[rowIndex][other.key] = match[other.key];
+            }
+          }
+        }
+      }
+      syncRowDom(rowIndex);
+      saveState();
+    }
+
+    function renderAll() {
+      renderTopInputs();
+      renderVariants();
+    }
+
+    document.getElementById("btn-add-lang").addEventListener("click", () => {
+      const name = prompt("Nombre del nuevo idioma o variante (ej. Inglés):");
+      if (!name || !name.trim()) return;
+      const color = PALETTE[state.langs.length % PALETTE.length];
+      const key = `lang_${Date.now()}`;
+      state.langs.push({ key, name: name.trim(), ...color });
+      state.rows.forEach((r) => { r[key] = ""; });
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("btn-clear-top").addEventListener("click", () => {
+      for (const lang of state.langs) topDraft[lang.key] = "";
+      renderTopInputs();
+    });
+
+    document.getElementById("btn-link").addEventListener("click", () => {
+      const values = {};
+      for (const l of state.langs) {
+        values[l.key] = (document.getElementById(`in-${l.key}`)?.value || "").trim();
+        topDraft[l.key] = values[l.key];
+      }
+      const type = document.querySelector('input[name="entryType"]:checked').value;
+      if (Object.values(values).filter(Boolean).length < 2) {
+        setStatus("Escribe al menos dos idiomas o variantes para poder vincular.");
+        return;
+      }
+
+      const existing = state.entries.find((e) =>
+        state.langs.some((l) => values[l.key] && normalize(e[l.key]) === normalize(values[l.key]) && e.type === type)
+      );
+      if (existing) {
+        Object.entries(values).forEach(([k, v]) => { if (v) existing[k] = v; });
+      } else {
+        state.entries.unshift({ id: Date.now(), type, ...values });
+      }
+
+      saveState();
+      updateTopInputColors();
+      state.rows.forEach((_, idx) => syncRowDom(idx));
+      setStatus("Vinculado y guardado en el glosario (texto marcado en negro).");
+    });
+
+    document.getElementById("btn-remove-row").addEventListener("click", () => {
+      state.rows = state.rows.map(() => emptyRow(state.langs));
+      saveState();
+      state.rows.forEach((_, idx) => syncRowDom(idx));
+      const firstKey = state.langs[0]?.key;
+      const firstInput = firstKey ? document.querySelector(`.row-input[data-row="0"][data-lang="${firstKey}"]`) : null;
+      if (firstInput) firstInput.focus();
+      setStatus("Cuadros inferiores limpios. Ya puedes escribir de nuevo.");
+    });
+
+    const dialog = document.getElementById("glossary-dialog");
+    const searchInput = document.getElementById("glossary-search");
+
+    function renderGlossary() {
+      const q = normalize(searchInput.value);
+      const thead = document.getElementById("glossary-thead");
+      const tbody = document.getElementById("glossary-tbody");
+      thead.innerHTML = `<tr><th>Tipo</th>${state.langs.map((l) => `<th>${escapeHtml(l.name)}</th>`).join("")}<th></th></tr>`;
+      tbody.innerHTML = "";
+
+      const filtered = state.entries.filter((e) =>
+        !q || state.langs.some((l) => normalize(e[l.key]).includes(q))
+      );
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${state.langs.length + 2}" style="color:#64748b;text-align:center;">No hay registros guardados todavía.</td></tr>`;
+        return;
+      }
+
+      for (const entry of filtered) {
+        const tr = document.createElement("tr");
+        const cells = state.langs.map((l) => `<td>${escapeHtml(entry[l.key] || "—")}</td>`).join("");
+        tr.innerHTML = `<td><span class="badge">${entry.type === "oracion" ? "Oración" : "Palabra"}</span></td>${cells}<td><button type="button" class="btn-soft" style="padding:4px 8px;font-size:0.8rem;">Borrar</button></td>`;
+        tr.querySelector("button").addEventListener("click", () => {
+          state.entries = state.entries.filter((item) => item.id !== entry.id);
+          saveState();
+          renderGlossary();
+          updateTopInputColors();
+          state.rows.forEach((_, idx) => syncRowDom(idx));
+        });
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("btn-glossary").addEventListener("click", () => {
+      renderGlossary();
+      dialog.showModal();
+    });
+
+    document.getElementById("btn-close-glossary").addEventListener("click", () => dialog.close());
+    searchInput.addEventListener("input", renderGlossary);
+
+    document.getElementById("btn-sync").addEventListener("click", async () => {
+      const current = localStorage.getItem(FIREBASE_KEY) || "";
+      const url = prompt("Pega la URL de tu Firebase Realtime Database (ej. https://firebaseio.com):", current);
+      if (!url || !url.trim()) return;
+      localStorage.setItem(FIREBASE_KEY, url.trim());
+      await pullFromFirebase(false);
+      await pushToFirebase(true);
+      connectFirebaseStream();
+    });
+
+    document.getElementById("btn-backup").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-kaqchikel-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("Backup descargado.");
+    });
+
+    const restoreInput = document.getElementById("restore-file");
+    document.getElementById("btn-restore").addEventListener("click", () => {
+      restoreInput.value = "";
+      restoreInput.click();
+    });
+
+    restoreInput.addEventListener("change", () => {
+      const file = restoreInput.files && restoreInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.entries) || !Array.isArray(parsed.rows)) throw new Error();
+          if (Array.isArray(parsed.langs) && parsed.langs.length > 0) state.langs = parsed.langs;
+          state.entries = parsed.entries;
+          state.rows = parsed.rows.length > 0 ? parsed.rows : [emptyRow(state.langs)];
+          saveState();
+          renderAll();
+          setStatus("Backup restaurado correctamente.");
+        } catch (_) {
+          setStatus("El archivo seleccionado no es un backup válido.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderAll();
+    pullFromFirebase(true);
+    connectFirebaseStream();
+  </script>
+</body>
+</html>
