@@ -640,22 +640,65 @@
       }
     }
 
-    function handleRowInput(rowIndex, langKey, value) {
-      state.rows[rowIndex][langKey] = value;
-      const needle = normalize(value);
-      if (needle) {
-        const match = state.entries.find((entry) => normalize(entry[langKey]) === needle);
-        if (match) {
-          for (const other of state.langs) {
-            if (other.key !== langKey && match[other.key]) {
-              state.rows[rowIndex][other.key] = match[other.key];
-            }
-          }
-        }
-      }
-      syncRowDom(rowIndex);
-      saveState();
-    }
+    function translateTextByGlossary(text, sourceLangKey, targetLangKey) {
+  if (!text) return "";
+
+  const exactMatch = state.entries.find(
+    (entry) =>
+      normalize(entry[sourceLangKey]) === normalize(text) &&
+      (entry[targetLangKey] || "").trim()
+  );
+  if (exactMatch) return exactMatch[targetLangKey].trim();
+
+  const map = new Map();
+  for (const entry of state.entries) {
+    const src = (entry[sourceLangKey] || "").trim();
+    const dst = (entry[targetLangKey] || "").trim();
+    if (!src || !dst) continue;
+    const key = normalize(src);
+    if (!map.has(key)) map.set(key, { src, dst });
+  }
+
+  const terms = [...map.values()].sort((a, b) => b.src.length - a.src.length);
+  if (terms.length === 0) return text;
+
+  const boundaryLeft = "(^|[^\\p{L}\\p{N}'’])";
+  const boundaryRight = "(?=$|[^\\p{L}\\p{N}'’])";
+  const regex = new RegExp(
+    `${boundaryLeft}(${terms.map((t) => escapeRegExp(t.src)).join("|")})${boundaryRight}`,
+    "giu"
+  );
+
+  let result = "";
+  let lastIndex = 0;
+  for (const match of text.matchAll(regex)) {
+    const prefix = match[1];
+    const word = match[2];
+    const wordStart = match.index + prefix.length;
+    const found = map.get(normalize(word));
+    result += text.slice(lastIndex, wordStart);
+    result += found ? found.dst : word;
+    lastIndex = wordStart + word.length;
+  }
+  result += text.slice(lastIndex);
+  return result;
+}
+
+function handleRowInput(rowIndex, langKey, value) {
+  state.rows[rowIndex][langKey] = value;
+  const hasText = Boolean(normalize(value));
+
+  for (const other of state.langs) {
+    if (other.key === langKey) continue;
+    state.rows[rowIndex][other.key] = hasText
+      ? translateTextByGlossary(value, langKey, other.key)
+      : "";
+  }
+
+  syncRowDom(rowIndex);
+  saveState();
+}
+
 
     function renderAll() {
       renderTopInputs();
