@@ -640,23 +640,55 @@
       }
     }
 
-    function translateTextByGlossary(text, sourceLangKey, targetLangKey) {
+    function splitEquivalents(raw) {
+  return String(raw || "")
+    .split(/\s*[,;/]\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function translateTextByGlossary(text, sourceLangKey, targetLangKey) {
   if (!text) return "";
 
-  const exactMatch = state.entries.find(
-    (entry) =>
-      normalize(entry[sourceLangKey]) === normalize(text) &&
-      (entry[targetLangKey] || "").trim()
-  );
-  if (exactMatch) return exactMatch[targetLangKey].trim();
-
   const map = new Map();
+
+  function addMapping(srcTerm, dstTerms) {
+    const cleanSrc = srcTerm.trim();
+    if (!cleanSrc) return;
+    const key = normalize(cleanSrc);
+    if (!map.has(key)) {
+      map.set(key, { src: cleanSrc, dsts: [], seen: new Set() });
+    }
+    const bucket = map.get(key);
+    for (const d of dstTerms) {
+      const cleanDst = d.trim();
+      const dstKey = normalize(cleanDst);
+      if (cleanDst && !bucket.seen.has(dstKey)) {
+        bucket.seen.add(dstKey);
+        bucket.dsts.push(cleanDst);
+      }
+    }
+  }
+
   for (const entry of state.entries) {
-    const src = (entry[sourceLangKey] || "").trim();
-    const dst = (entry[targetLangKey] || "").trim();
-    if (!src || !dst) continue;
-    const key = normalize(src);
-    if (!map.has(key)) map.set(key, { src, dst });
+    const rawSrc = (entry[sourceLangKey] || "").trim();
+    const rawDst = (entry[targetLangKey] || "").trim();
+    if (!rawSrc || !rawDst) continue;
+
+    const dstParts = entry.type === "oracion" ? [rawDst] : splitEquivalents(rawDst);
+    const srcParts = entry.type === "oracion" ? [rawSrc] : splitEquivalents(rawSrc);
+
+    addMapping(rawSrc, dstParts);
+    if (srcParts.length > 1) {
+      for (const part of srcParts) {
+        addMapping(part, dstParts);
+      }
+    }
+  }
+
+  const exact = map.get(normalize(text));
+  if (exact && exact.dsts.length > 0) {
+    return exact.dsts.join(" / ");
   }
 
   const terms = [...map.values()].sort((a, b) => b.src.length - a.src.length);
@@ -677,12 +709,13 @@
     const wordStart = match.index + prefix.length;
     const found = map.get(normalize(word));
     result += text.slice(lastIndex, wordStart);
-    result += found ? found.dst : word;
+    result += found && found.dsts.length > 0 ? found.dsts.join(" / ") : word;
     lastIndex = wordStart + word.length;
   }
   result += text.slice(lastIndex);
   return result;
 }
+
 
 function handleRowInput(rowIndex, langKey, value) {
   state.rows[rowIndex][langKey] = value;
