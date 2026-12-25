@@ -302,6 +302,13 @@
       align-items: center;
       gap: 8px;
     }
+        .btn-sky { background: #0284c7; color: #fff; }
+    .btn-teal { background: #0d9488; color: #fff; }
+    .btn-indigo { background: #4f46e5; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-plum { background: #7c3aed; color: #fff; }
+    .btn-cyan { background: #0891b2; color: #fff; }
+
   </style>
 </head>
 <body>
@@ -330,11 +337,12 @@
 
     <div class="status" id="status-msg"></div>
 
-    <div class="bottom-actions">
-      <button type="button" class="btn-neutral" id="btn-glossary">Glosario</button>
-      <button type="button" class="btn-neutral" id="btn-sync">Sincronizar Firebase</button>
-      <button type="button" class="btn-neutral" id="btn-backup">Backup</button>
-      <button type="button" class="btn-neutral" id="btn-restore">Restaurar backup</button>
+    <div class="bottom-actions">   
+      <button type="button" class="btn-sky" id="btn-glossary">Glosario</button>
+      <button type="button" class="btn-teal" id="btn-sync">Sincronizar Firebase</button>
+      <button type="button" class="btn-indigo" id="btn-backup">Backup</button>
+      <button type="button" class="btn-amber" id="btn-restore">Restaurar backup</button>
+
       <input type="file" id="restore-file" accept=".json,application/json" hidden />
       <div class="zoom-group" aria-label="Tamaño de texto e interfaz">
         <button type="button" class="btn-neutral btn-mini" id="btn-zoom-out">A-</button>
@@ -358,8 +366,9 @@
     </div>
     <div class="dialog-footer">
       <div class="cell-actions">
-        <button type="button" class="btn-neutral btn-mini" id="btn-open-personal">Glosario personal</button>
-        <button type="button" class="btn-neutral btn-mini" id="btn-share-app">Compartir aplicación</button>
+                <button type="button" class="btn-plum btn-mini" id="btn-open-personal">Glosario personal</button>
+        <button type="button" class="btn-cyan btn-mini" id="btn-share-app">Compartir aplicación</button>
+
       </div>
       <button type="button" class="btn-danger btn-mini" id="btn-clear-glossary">Vaciar glosario</button>
     </div>
