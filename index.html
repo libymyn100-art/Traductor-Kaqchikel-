@@ -1670,7 +1670,8 @@
         return parts.length ? `*${who}*\n${parts.join("\n")}` : "";
       }).filter(Boolean);
          const message = blocks.length ? blocks.join("\n\n") : "Asignación de Kaqchikel";
-   const waUrl = "https://wa.me" + "?text=" + encodeURIComponent(message);
+      const waUrl = "https://wa.me" + String.fromCharCode(47) + "?text=" + encodeURIComponent(message);
+
    window.open(waUrl, "_blank", "noopener");
  });
 
@@ -1795,7 +1796,6 @@
       connectFirebaseStream();
       await pullAssignments(false);
       connectAssignmentsStream();
-    });
     });
 
     document.getElementById("btn-backup").addEventListener("click", () => {
