@@ -1268,7 +1268,8 @@
           cfg.tbodyEl.appendChild(buildEditorRow(entry, false));
         } else {
           const tr = document.createElement("tr");
-          const cells = cfg.cols.map((l) => `<td>${escapeHtml(entry[l.key] || "—")}</td>`).join("");
+                    const cells = cfg.cols.map((l) => `<td style="color:${l.head};font-weight:600;">${escapeHtml(entry[l.key] || "—")}</td>`).join("");
+
           tr.innerHTML = `<td><span class="badge">${entry.type === "oracion" ? "Oración" : "Palabra"}</span></td>${cells}<td><div class="cell-actions"><button type="button" class="btn-neutral btn-mini btn-edit">Editar</button><button type="button" class="btn-soft btn-mini btn-del">Borrar</button></div></td>`;
           tr.querySelector(".btn-edit").addEventListener("click", () => {
             cfg.setEditingId(entry.id);
