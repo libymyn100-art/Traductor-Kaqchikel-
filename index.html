@@ -1792,6 +1792,9 @@
       await pullFromFirebase(false);
       await pushToFirebase(true);
       connectFirebaseStream();
+      await pullAssignments(false);
+      connectAssignmentsStream();
+    });
     });
 
     document.getElementById("btn-backup").addEventListener("click", () => {
@@ -1845,6 +1848,8 @@
     renderAll();
     pullFromFirebase(true);
     connectFirebaseStream();
+    pullAssignments(false);
+    connectAssignmentsStream();
   </script>
 </body>
 </html>
