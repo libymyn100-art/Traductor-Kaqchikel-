@@ -18,14 +18,16 @@
       --es: #1e3a5f;
       --occ: #0f6b53;
       --txt-linked: #111827;
+      --scale: 1;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 18px;
+      padding: calc(18px * var(--scale));
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: calc(16px * var(--scale));
       background: var(--bg);
       color: var(--text);
     }
@@ -35,55 +37,46 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: calc(16px * var(--scale));
     }
 
     header {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: calc(12px * var(--scale));
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px 18px;
+      padding: calc(14px * var(--scale)) calc(18px * var(--scale));
     }
 
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+    header h1 {
+      margin: 0;
+      font-size: calc(1.25rem * var(--scale));
     }
 
-    .panel-title { margin: 0 0 12px; font-size: 1rem; font-weight: 700; }
+    header p {
+      margin: 2px 0 0;
+      font-size: calc(0.88rem * var(--scale));
+      color: var(--muted);
+    }
 
-    .input-stack {
+    .type-group,
+    .btn-group,
+    .bottom-actions,
+    .zoom-group {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
+      font-size: calc(0.92rem * var(--scale));
     }
 
-    .input-stack textarea {
-      width: 100%;
-      min-height: 68px;
-      resize: vertical;
+    .action-bar {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font: inherit;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-
-    .input-stack textarea:focus {
-      outline: 2px solid #60a5fa;
-      border-color: transparent;
-    }
-    .link-controls {
-      margin-top: 12px;
+      border-radius: 14px;
+      padding: calc(12px * var(--scale)) calc(16px * var(--scale));
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -91,21 +84,12 @@
       gap: 10px;
     }
 
-    .type-group,
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.92rem;
-    }
-
     button {
       border: none;
       border-radius: 9px;
-      padding: 10px 16px;
+      padding: calc(10px * var(--scale)) calc(15px * var(--scale));
       font: inherit;
-      font-size: 0.92rem;
+      font-size: calc(0.92rem * var(--scale));
       font-weight: 600;
       cursor: pointer;
     }
@@ -113,6 +97,7 @@
     button:hover { filter: brightness(0.95); }
     .btn-primary { background: var(--es); color: #fff; }
     .btn-soft { background: #fde8c8; color: #6b3d0e; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
     .btn-neutral { background: #e2e8f0; color: var(--text); }
 
     .variant-card {
@@ -124,69 +109,84 @@
 
     .variant-header {
       color: #fff;
-      padding: 10px 16px;
+      padding: calc(10px * var(--scale)) calc(16px * var(--scale));
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: calc(0.92rem * var(--scale));
       letter-spacing: 0.03em;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
 
-    .btn-rename {
-      padding: 4px 10px;
-      font-size: 0.78rem;
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .personal-tag {
+      background: rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: calc(0.72rem * var(--scale));
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .header-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-head {
+      padding: calc(4px * var(--scale)) calc(10px * var(--scale));
+      font-size: calc(0.78rem * var(--scale));
       background: rgba(255, 255, 255, 0.22);
       color: #fff;
     }
 
-    .variant-body { padding: 12px 16px 14px; }
-    .variant-sub { margin: 0 0 10px; font-size: 0.84rem; color: var(--muted); }
-    .rows { display: flex; flex-direction: column; gap: 8px; }
-
-    .row-item {
-      display: grid;
-      grid-template-columns: 24px 1fr;
-      gap: 8px;
-      align-items: start;
+    .variant-body {
+      padding: calc(12px * var(--scale)) calc(16px * var(--scale)) calc(14px * var(--scale));
     }
 
-    .row-num {
-      padding-top: 8px;
-      font-size: 0.85rem;
+    .variant-sub {
+      margin: 0 0 10px;
+      font-size: calc(0.84rem * var(--scale));
       color: var(--muted);
-      text-align: right;
     }
 
     .row-box {
-      position: relative;
+      display: grid;
       border: 1px solid #e2e8f0;
       border-radius: 9px;
       background: #f8fafc;
-      min-height: 38px;
+      min-height: 44px;
     }
 
     .row-highlight,
     .row-input {
+      grid-area: 1 / 1;
       width: 100%;
       margin: 0;
-      padding: 8px 11px;
+      padding: calc(10px * var(--scale)) calc(12px * var(--scale));
       font: inherit;
-      font-size: 0.94rem;
-      line-height: 1.45;
+      font-size: calc(0.95rem * var(--scale));
+      line-height: 1.5;
       white-space: pre-wrap;
-      word-wrap: break-word;
+      overflow-wrap: break-word;
       border: none;
       background: transparent;
+      min-height: 44px;
     }
 
-    .row-highlight { pointer-events: none; min-height: 38px; }
+    .row-highlight { pointer-events: none; }
 
     .row-input {
-      position: absolute;
-      inset: 0;
-      height: 100%;
       resize: none;
       overflow: hidden;
       color: transparent;
@@ -202,27 +202,28 @@
       color: var(--txt-linked);
     }
 
-    .row-actions,
-    .bottom-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
     .status {
-      margin-top: 8px;
-      font-size: 0.86rem;
+      font-size: calc(0.86rem * var(--scale));
       color: var(--occ);
       font-weight: 600;
       min-height: 1.2em;
+      padding: 0 4px;
+    }
+
+    .zoom-label {
+      font-size: calc(0.85rem * var(--scale));
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
     }
 
     dialog {
-      width: min(860px, 95vw);
-      max-height: 85vh;
+      width: min(880px, 95vw);
+      max-height: 86vh;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px;
+      padding: calc(18px * var(--scale));
       background: var(--card);
       color: var(--text);
     }
@@ -240,15 +241,20 @@
 
     .glossary-top input {
       flex: 1;
-      min-width: 200px;
+      min-width: 190px;
       padding: 8px 11px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font: inherit;
+      font-size: calc(0.92rem * var(--scale));
     }
 
-    .table-wrap { overflow-x: auto; max-height: 60vh; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap { overflow-x: auto; max-height: 55vh; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: calc(0.88rem * var(--scale));
+    }
 
     th, td {
       border-bottom: 1px solid #e2e8f0;
@@ -263,11 +269,16 @@
       display: inline-block;
       padding: 2px 7px;
       border-radius: 99px;
-      font-size: 0.76rem;
+      font-size: calc(0.76rem * var(--scale));
       font-weight: 600;
       background: #e2e8f0;
     }
-        .btn-mini { padding: 5px 9px; font-size: 0.8rem; }
+
+    .btn-mini {
+      padding: calc(5px * var(--scale)) calc(9px * var(--scale));
+      font-size: calc(0.8rem * var(--scale));
+    }
+
     td input, td select {
       width: 100%;
       min-width: 110px;
@@ -275,46 +286,49 @@
       border: 1px solid #94a3b8;
       border-radius: 7px;
       font: inherit;
-      font-size: 0.86rem;
+      font-size: calc(0.86rem * var(--scale));
       background: #fff;
     }
+
     .cell-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
+    .dialog-footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-         <img src="icono.png" alt="Traductor de Kaqchikel" width="46" height="46" style="border-radius:11px;object-fit:cover;" />
-
+      <img src="icono.png" alt="Traductor de Kaqchikel" width="46" height="46" style="border-radius:11px;object-fit:cover;" />
       <div>
         <h1>Traductor y Glosario de Kaqchikel</h1>
-        <p>Vincula palabras u oraciones entre idiomas y variantes.</p>
+        <p>Escribe palabras, oraciones o párrafos y vincúlalos directo desde cada idioma.</p>
       </div>
     </header>
 
-    <section class="panel">
-      <h2 class="panel-title">Ingresar texto para vincular</h2>
-      <div class="input-stack" id="top-inputs"></div>
-      <div class="link-controls">
-        <div class="type-group">
-          <label><input type="radio" name="entryType" value="palabra" checked /> Palabra</label>
-          <label><input type="radio" name="entryType" value="oracion" /> Oración</label>
-        </div>
-        <div class="btn-group">
-          <button type="button" class="btn-neutral" id="btn-add-lang">+ Agregar idioma</button>
-          <button type="button" class="btn-neutral" id="btn-clear-top">Limpiar cuadros</button>
-          <button type="button" class="btn-primary" id="btn-link">Vincular y guardar</button>
-        </div>
+    <section id="variants-container" style="display:flex;flex-direction:column;gap:calc(14px * var(--scale));"></section>
+
+    <div class="action-bar">
+      <div class="type-group">
+        <label><input type="radio" name="entryType" value="palabra" checked /> Palabra</label>
+        <label><input type="radio" name="entryType" value="oracion" /> Oración</label>
       </div>
-      <div class="status" id="status-msg"></div>
-    </section>
-
-    <section id="variants-container" style="display:flex;flex-direction:column;gap:14px;"></section>
-
-    <div class="row-actions">
-      <button type="button" class="btn-soft" id="btn-remove-row">Eliminar última frase</button>
+      <div class="btn-group">
+        <button type="button" class="btn-primary" id="btn-link">Vincular</button>
+        <button type="button" class="btn-neutral" id="btn-add-lang">+ Agregar idioma</button>
+        <button type="button" class="btn-soft" id="btn-clear-boxes">Limpiar cuadros</button>
+      </div>
     </div>
+
+    <div class="status" id="status-msg"></div>
 
     <div class="bottom-actions">
       <button type="button" class="btn-neutral" id="btn-glossary">Glosario</button>
@@ -322,12 +336,17 @@
       <button type="button" class="btn-neutral" id="btn-backup">Backup</button>
       <button type="button" class="btn-neutral" id="btn-restore">Restaurar backup</button>
       <input type="file" id="restore-file" accept=".json,application/json" hidden />
+      <div class="zoom-group" aria-label="Tamaño de texto e interfaz">
+        <button type="button" class="btn-neutral btn-mini" id="btn-zoom-out">A-</button>
+        <span class="zoom-label" id="zoom-label">100%</span>
+        <button type="button" class="btn-neutral btn-mini" id="btn-zoom-in">A+</button>
+      </div>
     </div>
   </div>
 
   <dialog id="glossary-dialog">
     <div class="glossary-top">
-      <h2 style="margin:0;font-size:1.1rem;">Glosario vinculado</h2>
+      <h2 style="margin:0;font-size:calc(1.1rem * var(--scale));">Glosario compartido</h2>
       <input type="search" id="glossary-search" placeholder="Buscar palabra u oración..." />
       <button type="button" class="btn-neutral" id="btn-close-glossary">Cerrar</button>
     </div>
@@ -337,11 +356,39 @@
         <tbody id="glossary-tbody"></tbody>
       </table>
     </div>
+    <div class="dialog-footer">
+      <div class="cell-actions">
+        <button type="button" class="btn-neutral btn-mini" id="btn-open-personal">Glosario personal</button>
+        <button type="button" class="btn-neutral btn-mini" id="btn-share-app">Compartir aplicación</button>
+      </div>
+      <button type="button" class="btn-danger btn-mini" id="btn-clear-glossary">Vaciar glosario</button>
+    </div>
   </dialog>
 
+  <dialog id="personal-dialog">
+    <div class="glossary-top">
+      <h2 style="margin:0;font-size:calc(1.1rem * var(--scale));">Glosario personal (solo este dispositivo)</h2>
+      <input type="search" id="personal-search" placeholder="Buscar palabra u oración personal..." />
+      <button type="button" class="btn-neutral" id="btn-close-personal">Cerrar</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="personal-thead"></thead>
+        <tbody id="personal-tbody"></tbody>
+      </table>
+    </div>
+    <div class="dialog-footer">
+      <span style="font-size:calc(0.8rem * var(--scale));color:var(--muted);">No se sube ni se comparte en Firebase.</span>
+      <button type="button" class="btn-danger btn-mini" id="btn-clear-personal">Vaciar glosario personal</button>
+    </div>
+  </dialog>
   <script>
     const STORAGE_KEY = "kaqchikel_traductor_v2";
+    const PERSONAL_KEY = "kaqchikel_glosario_personal_v1";
     const FIREBASE_KEY = "kaqchikel_firebase_url_v1";
+    const SCALE_KEY = "kaqchikel_ui_scale_v1";
+    const PIN_KEY = "kaqchikel_clear_pin_v1";
+
     const PALETTE = [
       { head: "#1e3a5f", txt: "#111827", hl: "#dbeafe" },
       { head: "#0f6b53", txt: "#1d4ed8", hl: "#d1fae5" },
@@ -360,39 +407,125 @@
       ];
     }
 
-    function emptyRow(langs) {
-      const row = {};
-      for (const l of langs) row[l.key] = "";
-      return row;
+    function collapseRows(rawRows) {
+      const merged = {};
+      if (Array.isArray(rawRows)) {
+        const keys = new Set();
+        for (const r of rawRows) {
+          if (r && typeof r === "object") {
+            for (const k of Object.keys(r)) keys.add(k);
+          }
+        }
+        for (const k of keys) {
+          merged[k] = rawRows
+            .map((r) => (r && r[k] ? String(r[k]).trim() : ""))
+            .filter(Boolean)
+            .join("\n");
+        }
+      }
+      return [merged];
     }
 
-    function loadState() {
+    function loadSharedState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("kaqchikel_traductor_v1");
         if (raw) {
           const parsed = JSON.parse(raw);
           const langs = Array.isArray(parsed.langs) && parsed.langs.length > 0 ? parsed.langs : defaultLangs();
           const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
-          const rows = Array.isArray(parsed.rows) && parsed.rows.length > 0
-            ? parsed.rows
-            : [emptyRow(langs), emptyRow(langs), emptyRow(langs), emptyRow(langs)];
-          return { langs, entries, rows, updatedAt: parsed.updatedAt || 0 };
+          const deletedIds = parsed.deletedIds && typeof parsed.deletedIds === "object" ? parsed.deletedIds : {};
+          const deletedLangKeys = parsed.deletedLangKeys && typeof parsed.deletedLangKeys === "object" ? parsed.deletedLangKeys : {};
+          const rows = collapseRows(parsed.rows);
+          return {
+            langs,
+            entries,
+            deletedIds,
+            deletedLangKeys,
+            clearedAt: parsed.clearedAt || 0,
+            rows,
+            updatedAt: parsed.updatedAt || 0
+          };
         }
       } catch (_) {}
-      const langs = defaultLangs();
       return {
-        langs,
+        langs: defaultLangs(),
         entries: [],
-        rows: [emptyRow(langs), emptyRow(langs), emptyRow(langs), emptyRow(langs)],
+        deletedIds: {},
+        deletedLangKeys: {},
+        clearedAt: 0,
+        rows: [{}],
         updatedAt: 0
       };
     }
 
-    const state = loadState();
-    const topDraft = {};
-    let pushTimer = null;    let editingEntryId = null;
-    
+    function loadPersonalState() {
+      try {
+        const raw = localStorage.getItem(PERSONAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            langs: Array.isArray(parsed.langs) ? parsed.langs : [],
+            entries: Array.isArray(parsed.entries) ? parsed.entries : []
+          };
+        }
+      } catch (_) {}
+      return { langs: [], entries: [] };
+    }
+
+    const state = loadSharedState();
+    const personalState = loadPersonalState();
+    let pushTimer = null;
     let streamSource = null;
+    let sharedEditingId = null;
+    let personalEditingId = null;
+
+    function allLangs() {
+      return [
+        ...state.langs.map((l) => ({ ...l, scope: "shared" })),
+        ...personalState.langs.map((l) => ({ ...l, scope: "personal" }))
+      ];
+    }
+
+    function allEntries() {
+      return [...state.entries, ...personalState.entries];
+    }
+
+    function applyScale(val) {
+      const clamped = Math.min(1.6, Math.max(0.8, Math.round(val * 10) / 10));
+      document.documentElement.style.setProperty("--scale", String(clamped));
+      const label = document.getElementById("zoom-label");
+      if (label) label.textContent = `${Math.round(clamped * 100)}%`;
+      localStorage.setItem(SCALE_KEY, String(clamped));
+      if (typeof syncBoxesDom === "function") syncBoxesDom();
+    }
+
+    function getSavedScale() {
+      const n = parseFloat(localStorage.getItem(SCALE_KEY) || "1");
+      return Number.isFinite(n) ? n : 1;
+    }
+    function verifyClearPin(label) {
+      const saved = localStorage.getItem(PIN_KEY);
+      if (!saved) {
+        const created = prompt(`Crea un código de seguridad para poder vaciar ${label}:`);
+        if (!created || !created.trim()) {
+          setStatus("Operación cancelada. No se creó ningún código.");
+          return false;
+        }
+        localStorage.setItem(PIN_KEY, created.trim());
+        const confirmPin = prompt(`Código guardado. Escríbelo de nuevo para confirmar y vaciar ${label}:`);
+        if (!confirmPin || confirmPin.trim() !== created.trim()) {
+          setStatus("El código no coincide. No se borró nada.");
+          return false;
+        }
+        return true;
+      }
+      const entered = prompt(`Escribe tu código de seguridad para vaciar ${label}:`);
+      if (!entered || entered.trim() !== saved) {
+        setStatus("Código incorrecto. No se borró nada.");
+        return false;
+      }
+      return true;
+    }
 
     function getFirebaseEndpoint() {
       const raw = (localStorage.getItem(FIREBASE_KEY) || "").trim().replace(/\/+$/, "");
@@ -400,29 +533,89 @@
       return raw.endsWith(".json") ? raw : `${raw}/traductor_kaqchikel.json`;
     }
 
-    function applyRemoteData(remote, showMsg) {
-      if (!remote || typeof remote !== "object") return;
-      if ((remote.updatedAt || 0) <= (state.updatedAt || 0)) return;
-      state.langs = Array.isArray(remote.langs) && remote.langs.length > 0 ? remote.langs : state.langs;
-      state.entries = Array.isArray(remote.entries) ? remote.entries : [];
-      state.rows = Array.isArray(remote.rows) && remote.rows.length > 0
-        ? remote.rows
-        : [emptyRow(state.langs), emptyRow(state.langs), emptyRow(state.langs), emptyRow(state.langs)];
-      state.updatedAt = remote.updatedAt;
+    function buildRemotePayload() {
+      return {
+        langs: state.langs,
+        entries: state.entries,
+        deletedIds: state.deletedIds,
+        deletedLangKeys: state.deletedLangKeys,
+        clearedAt: state.clearedAt || 0,
+        updatedAt: state.updatedAt || Date.now()
+      };
+    }
+
+    function mergeRemoteIntoState(remote) {
+      if (!remote || typeof remote !== "object") return false;
+      const remoteCleared = remote.clearedAt || 0;
+      const localCleared = state.clearedAt || 0;
+      const maxCleared = Math.max(remoteCleared, localCleared);
+
+      const deletedIds = { ...(state.deletedIds || {}), ...(remote.deletedIds || {}) };
+      const deletedLangKeys = { ...(state.deletedLangKeys || {}), ...(remote.deletedLangKeys || {}) };
+
+      const langMap = new Map();
+      const combinedLangs = [
+        ...(Array.isArray(remote.langs) ? remote.langs : []),
+        ...(Array.isArray(state.langs) ? state.langs : [])
+      ];
+      for (const l of combinedLangs) {
+        if (!l || !l.key || deletedLangKeys[l.key]) continue;
+        const prev = langMap.get(l.key);
+        if (!prev || (l.updatedAt || 0) >= (prev.updatedAt || 0)) {
+          langMap.set(l.key, l);
+        }
+      }
+
+      const entryMap = new Map();
+      const combinedEntries = [
+        ...(Array.isArray(remote.entries) ? remote.entries : []),
+        ...(Array.isArray(state.entries) ? state.entries : [])
+      ];
+      for (const e of combinedEntries) {
+        if (!e || e.id == null) continue;
+        const idStr = String(e.id);
+        const stamp = e.updatedAt || Number(e.id) || 0;
+        if (deletedIds[idStr] && deletedIds[idStr] >= stamp) continue;
+        if (maxCleared && stamp <= maxCleared) continue;
+        const prev = entryMap.get(idStr);
+        if (!prev || stamp >= (prev.updatedAt || Number(prev.id) || 0)) {
+          entryMap.set(idStr, e);
+        }
+      }
+
+      const nextLangs = [...langMap.values()];
+      state.langs = nextLangs.length > 0 ? nextLangs : defaultLangs();
+      state.entries = [...entryMap.values()].sort(
+        (a, b) => (b.updatedAt || Number(b.id) || 0) - (a.updatedAt || Number(a.id) || 0)
+      );
+      state.deletedIds = deletedIds;
+      state.deletedLangKeys = deletedLangKeys;
+      state.clearedAt = maxCleared;
+      state.updatedAt = Math.max(state.updatedAt || 0, remote.updatedAt || 0);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    }
+
+    function applyRemoteData(remote, showMsg) {
+      if (!mergeRemoteIntoState(remote)) return;
       renderAll();
-      if (document.getElementById("glossary-dialog").open) renderGlossary();
-      if (showMsg) setStatus("Actualizado automáticamente desde Firebase.");
+      if (document.getElementById("glossary-dialog").open) renderSharedGlossary();
+      if (showMsg) setStatus("Glosario compartido actualizado desde Firebase.");
     }
 
     async function pushToFirebase(showMsg) {
       const endpoint = getFirebaseEndpoint();
       if (!endpoint) return;
       try {
+        const resGet = await fetch(endpoint);
+        if (resGet.ok) {
+          const remote = await resGet.json();
+          if (remote && typeof remote === "object") mergeRemoteIntoState(remote);
+        }
         const res = await fetch(endpoint, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
+          body: JSON.stringify(buildRemotePayload())
         });
         if (!res.ok) throw new Error();
         if (showMsg) setStatus("Sincronizado con Firebase.");
@@ -438,7 +631,7 @@
         const res = await fetch(endpoint);
         if (!res.ok) return;
         const remote = await res.json();
-        applyRemoteData(remote, showMsg);
+        if (remote) applyRemoteData(remote, showMsg);
       } catch (_) {}
     }
 
@@ -454,7 +647,11 @@
         const onEvent = (ev) => {
           try {
             const payload = JSON.parse(ev.data);
-            if (payload && payload.data) applyRemoteData(payload.data, true);
+            if (payload && payload.path === "/" && payload.data) {
+              applyRemoteData(payload.data, true);
+            } else if (payload && payload.data) {
+              pullFromFirebase(true);
+            }
           } catch (_) {}
         };
         streamSource.addEventListener("put", onEvent);
@@ -462,15 +659,18 @@
       } catch (_) {}
     }
 
-    function saveState(pushRemote = true) {
+    function saveSharedState(pushRemote = true) {
       state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (pushRemote && getFirebaseEndpoint()) {
         clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => pushToFirebase(false), 700);
+        pushTimer = setTimeout(() => pushToFirebase(false), 600);
       }
     }
 
+    function savePersonalState() {
+      localStorage.setItem(PERSONAL_KEY, JSON.stringify(personalState));
+    }
     function normalize(text) {
       return (text || "").trim().replace(/\s+/g, " ").toLowerCase();
     }
@@ -488,52 +688,39 @@
 
     function setStatus(msg) {
       const el = document.getElementById("status-msg");
+      if (!el) return;
       el.textContent = msg;
       clearTimeout(setStatus._t);
       setStatus._t = setTimeout(() => { el.textContent = ""; }, 3500);
     }
-    function updateTopInputColors() {
-      for (const lang of state.langs) {
-        const el = document.getElementById(`in-${lang.key}`);
-        if (!el) continue;
-        const needle = normalize(el.value);
-        const isLinked = Boolean(
-          needle && state.entries.some((entry) => normalize(entry[lang.key]) === needle)
-        );
-        el.style.color = isLinked ? "var(--txt-linked)" : lang.txt;
-      }
-    }
 
-    function renderTopInputs() {
-      const wrap = document.getElementById("top-inputs");
-      wrap.innerHTML = "";
-      for (const lang of state.langs) {
-        const ta = document.createElement("textarea");
-        ta.id = `in-${lang.key}`;
-        ta.placeholder = `Pega aquí el texto en ${lang.name}...`;
-        ta.value = topDraft[lang.key] || "";
-        ta.addEventListener("input", () => {
-          topDraft[lang.key] = ta.value;
-          updateTopInputColors();
-        });
-        wrap.appendChild(ta);
-      }
-      updateTopInputColors();
+    function splitEquivalents(raw) {
+      return String(raw || "")
+        .split(/\s*[,;/]\s*/)
+        .map((part) => part.trim())
+        .filter(Boolean);
     }
 
     function buildHighlightedHtml(text, langKey, hlColor) {
       if (!text) return "";
       const terms = [];
-      for (const entry of state.entries) {
+      for (const entry of allEntries()) {
         const val = (entry[langKey] || "").trim();
-        if (val) terms.push(val);
+        if (!val) continue;
+        terms.push(val);
+        if (entry.type !== "oracion") {
+          for (const part of splitEquivalents(val)) terms.push(part);
+        }
       }
       const uniqueTerms = [...new Set(terms)].sort((a, b) => b.length - a.length);
       if (uniqueTerms.length === 0) return escapeHtml(text);
 
       const boundaryLeft = "(^|[^\\p{L}\\p{N}'’])";
       const boundaryRight = "(?=$|[^\\p{L}\\p{N}'’])";
-      const regex = new RegExp(`${boundaryLeft}(${uniqueTerms.map(escapeRegExp).join("|")})${boundaryRight}`, "giu");
+      const regex = new RegExp(
+        `${boundaryLeft}(${uniqueTerms.map(escapeRegExp).join("|")})${boundaryRight}`,
+        "giu"
+      );
 
       let result = "";
       let lastIndex = 0;
@@ -546,14 +733,142 @@
         lastIndex = wordStart + word.length;
       }
       result += escapeHtml(text.slice(lastIndex));
+      return result + (text.endsWith("\n") ? "\n" : "");
+    }
+
+    function translateTextByGlossary(text, sourceLangKey, targetLangKey) {
+      if (!text) return "";
+      const map = new Map();
+
+      function addMapping(srcTerm, dstTerms) {
+        const cleanSrc = srcTerm.trim();
+        if (!cleanSrc) return;
+        const key = normalize(cleanSrc);
+        if (!map.has(key)) {
+          map.set(key, { src: cleanSrc, dsts: [], seen: new Set() });
+        }
+        const bucket = map.get(key);
+        for (const d of dstTerms) {
+          const cleanDst = d.trim();
+          const dstKey = normalize(cleanDst);
+          if (cleanDst && !bucket.seen.has(dstKey)) {
+            bucket.seen.add(dstKey);
+            bucket.dsts.push(cleanDst);
+          }
+        }
+      }
+
+      for (const entry of allEntries()) {
+        const rawSrc = (entry[sourceLangKey] || "").trim();
+        const rawDst = (entry[targetLangKey] || "").trim();
+        if (!rawSrc || !rawDst) continue;
+
+        const dstParts = entry.type === "oracion" ? [rawDst] : splitEquivalents(rawDst);
+        const srcParts = entry.type === "oracion" ? [rawSrc] : splitEquivalents(rawSrc);
+
+        addMapping(rawSrc, dstParts);
+        if (srcParts.length > 1) {
+          for (const part of srcParts) {
+            addMapping(part, dstParts);
+          }
+        }
+      }
+
+      const exact = map.get(normalize(text));
+      if (exact && exact.dsts.length > 0) {
+        return exact.dsts.join(" / ");
+      }
+
+      const terms = [...map.values()].sort((a, b) => b.src.length - a.src.length);
+      if (terms.length === 0) return text;
+
+      const boundaryLeft = "(^|[^\\p{L}\\p{N}'’])";
+      const boundaryRight = "(?=$|[^\\p{L}\\p{N}'’])";
+      const regex = new RegExp(
+        `${boundaryLeft}(${terms.map((t) => escapeRegExp(t.src)).join("|")})${boundaryRight}`,
+        "giu"
+      );
+
+      let result = "";
+      let lastIndex = 0;
+      for (const match of text.matchAll(regex)) {
+        const prefix = match[1];
+        const word = match[2];
+        const wordStart = match.index + prefix.length;
+        const found = map.get(normalize(word));
+        result += text.slice(lastIndex, wordStart);
+        result += found && found.dsts.length > 0 ? found.dsts.join(" / ") : word;
+        lastIndex = wordStart + word.length;
+      }
+      result += text.slice(lastIndex);
       return result;
+    }
+    function autoResizeBox(ta, hl) {
+      ta.style.height = "auto";
+      const nextHeight = Math.max(44, ta.scrollHeight, hl.scrollHeight);
+      ta.style.height = `${nextHeight}px`;
+      hl.style.minHeight = `${nextHeight}px`;
+    }
+
+    function copyTextToClipboard(text, langName) {
+      if (!text) {
+        setStatus(`No hay texto en ${langName} para copiar.`);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => setStatus(`Texto de ${langName} copiado al portapapeles.`),
+          () => fallbackCopy(text, langName)
+        );
+      } else {
+        fallbackCopy(text, langName);
+      }
+    }
+
+    function fallbackCopy(text, langName) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        setStatus(`Texto de ${langName} copiado al portapapeles.`);
+      } catch (_) {
+        setStatus("No se pudo copiar automáticamente.");
+      }
+      document.body.removeChild(temp);
+    }
+
+    function addLanguage(scope) {
+      const label = scope === "personal"
+        ? "Nombre del nuevo idioma personal (solo en este dispositivo):"
+        : "Nombre del nuevo idioma o variante para el grupo (ej. Inglés):";
+      const name = prompt(label);
+      if (!name || !name.trim()) return;
+      const list = scope === "personal" ? personalState.langs : state.langs;
+      const color = PALETTE[allLangs().length % PALETTE.length];
+      const prefix = scope === "personal" ? "plang" : "lang";
+      const key = `${prefix}_${Date.now()}`;
+      list.push({ key, name: name.trim(), ...color, updatedAt: Date.now() });
+      state.rows[0][key] = "";
+      if (scope === "personal") {
+        savePersonalState();
+      } else {
+        saveSharedState();
+      }
+      renderAll();
     }
 
     function renderVariants() {
       const container = document.getElementById("variants-container");
       container.innerHTML = "";
+      const activeRow = state.rows[0] || {};
+      const combined = allLangs();
 
-      state.langs.forEach((lang, idx) => {
+      combined.forEach((lang, idx) => {
+        const isPersonal = lang.scope === "personal";
         const card = document.createElement("div");
         card.className = "variant-card";
 
@@ -561,249 +876,239 @@
         header.className = "variant-header";
         header.style.background = lang.head;
 
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "card-title-wrap";
+
         const title = document.createElement("span");
         title.textContent = `${idx + 1} · ${lang.name.toUpperCase()}`;
+        titleWrap.appendChild(title);
+
+        if (isPersonal) {
+          const badge = document.createElement("span");
+          badge.className = "personal-tag";
+          badge.textContent = "Personal";
+          titleWrap.appendChild(badge);
+        }
+
+        const headerBtns = document.createElement("div");
+        headerBtns.className = "header-btns";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-head";
+        copyBtn.textContent = "Copiar";
+        copyBtn.addEventListener("click", () => {
+          copyTextToClipboard(state.rows[0][lang.key] || "", lang.name);
+        });
 
         const renameBtn = document.createElement("button");
         renameBtn.type = "button";
-        renameBtn.className = "btn-rename";
+        renameBtn.className = "btn-head";
         renameBtn.textContent = "Cambiar idioma";
         renameBtn.addEventListener("click", () => {
           const nextName = prompt("Nuevo nombre para este idioma o variante:", lang.name);
           if (!nextName || !nextName.trim()) return;
-          lang.name = nextName.trim();
-          saveState();
+          const targetList = isPersonal ? personalState.langs : state.langs;
+          const target = targetList.find((item) => item.key === lang.key);
+          if (!target) return;
+          target.name = nextName.trim();
+          target.updatedAt = Date.now();
+          if (isPersonal) savePersonalState();
+          else saveSharedState();
           renderAll();
         });
 
-        header.appendChild(title);
-        header.appendChild(renameBtn);
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-head";
+        delBtn.textContent = "Eliminar idioma";
+        delBtn.addEventListener("click", () => {
+          if (!isPersonal && state.langs.length <= 2) {
+            setStatus("Debes conservar al menos dos idiomas del grupo.");
+            return;
+          }
+          const scopeText = isPersonal ? "personal" : "compartido con el grupo";
+          if (!confirm(`¿Eliminar la tarjeta "${lang.name}" (${scopeText})?`)) return;
+          if (isPersonal) {
+            personalState.langs = personalState.langs.filter((item) => item.key !== lang.key);
+            savePersonalState();
+          } else {
+            state.langs = state.langs.filter((item) => item.key !== lang.key);
+            state.deletedLangKeys[lang.key] = Date.now();
+            saveSharedState();
+          }
+          delete state.rows[0][lang.key];
+          renderAll();
+          if (document.getElementById("glossary-dialog").open) renderSharedGlossary();
+          if (document.getElementById("personal-dialog").open) renderPersonalGlossary();
+        });
+
+        headerBtns.appendChild(copyBtn);
+        headerBtns.appendChild(renameBtn);
+        headerBtns.appendChild(delBtn);
+
+        header.appendChild(titleWrap);
+        header.appendChild(headerBtns);
 
         const body = document.createElement("div");
         body.className = "variant-body";
 
         const sub = document.createElement("p");
         sub.className = "variant-sub";
-        sub.textContent = `Escribe aquí tus frases en ${lang.name}.`;
+        sub.textContent = `Escribe una palabra, oración o párrafo en ${lang.name}.`;
 
-        const rowsDiv = document.createElement("div");
-        rowsDiv.className = "rows";
+        const box = document.createElement("div");
+        box.className = "row-box";
 
-        state.rows.forEach((row, rowIndex) => {
-          const item = document.createElement("div");
-          item.className = "row-item";
+        const hl = document.createElement("div");
+        hl.className = "row-highlight";
+        hl.style.color = lang.txt;
+        hl.dataset.lang = lang.key;
+        hl.innerHTML = buildHighlightedHtml(activeRow[lang.key] || "", lang.key, lang.hl);
 
-          const num = document.createElement("div");
-          num.className = "row-num";
-          num.textContent = `${rowIndex + 1}.`;
+        const ta = document.createElement("textarea");
+        ta.className = "row-input";
+        ta.rows = 1;
+        ta.placeholder = `Escribe aquí en ${lang.name}...`;
+        ta.value = activeRow[lang.key] || "";
+        ta.dataset.lang = lang.key;
+        ta.addEventListener("input", () => handleBoxInput(lang.key, ta.value));
 
-          const box = document.createElement("div");
-          box.className = "row-box";
-
-          const hl = document.createElement("div");
-          hl.className = "row-highlight";
-          hl.style.color = lang.txt;
-          hl.dataset.lang = lang.key;
-          hl.dataset.row = String(rowIndex);
-          hl.innerHTML = buildHighlightedHtml(row[lang.key] || "", lang.key, lang.hl);
-
-          const ta = document.createElement("textarea");
-          ta.className = "row-input";
-          ta.rows = 1;
-          ta.placeholder = `Escribe la frase en ${lang.name}...`;
-          ta.value = row[lang.key] || "";
-          ta.dataset.lang = lang.key;
-          ta.dataset.row = String(rowIndex);
-          ta.addEventListener("input", () => handleRowInput(rowIndex, lang.key, ta.value));
-
-          box.appendChild(hl);
-          box.appendChild(ta);
-          item.appendChild(num);
-          item.appendChild(box);
-          rowsDiv.appendChild(item);
-        });
-
+        box.appendChild(hl);
+        box.appendChild(ta);
         body.appendChild(sub);
-        body.appendChild(rowsDiv);
+        body.appendChild(box);
         card.appendChild(header);
         card.appendChild(body);
         container.appendChild(card);
+
+        autoResizeBox(ta, hl);
       });
     }
-    function syncRowDom(rowIndex) {
-      for (const lang of state.langs) {
-        const val = state.rows[rowIndex][lang.key] || "";
-        const ta = document.querySelector(`.row-input[data-row="${rowIndex}"][data-lang="${lang.key}"]`);
-        const hl = document.querySelector(`.row-highlight[data-row="${rowIndex}"][data-lang="${lang.key}"]`);
+
+    function syncBoxesDom() {
+      const activeRow = state.rows[0] || {};
+      for (const lang of allLangs()) {
+        const val = activeRow[lang.key] || "";
+        const ta = document.querySelector(`.row-input[data-lang="${lang.key}"]`);
+        const hl = document.querySelector(`.row-highlight[data-lang="${lang.key}"]`);
         if (ta && ta.value !== val) ta.value = val;
         if (hl) hl.innerHTML = buildHighlightedHtml(val, lang.key, lang.hl);
+        if (ta && hl) autoResizeBox(ta, hl);
       }
     }
 
-    function splitEquivalents(raw) {
-  return String(raw || "")
-    .split(/\s*[,;/]\s*/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-}
+    function handleBoxInput(langKey, value) {
+      state.rows[0][langKey] = value;
+      const hasText = Boolean(normalize(value));
 
-function translateTextByGlossary(text, sourceLangKey, targetLangKey) {
-  if (!text) return "";
-
-  const map = new Map();
-
-  function addMapping(srcTerm, dstTerms) {
-    const cleanSrc = srcTerm.trim();
-    if (!cleanSrc) return;
-    const key = normalize(cleanSrc);
-    if (!map.has(key)) {
-      map.set(key, { src: cleanSrc, dsts: [], seen: new Set() });
-    }
-    const bucket = map.get(key);
-    for (const d of dstTerms) {
-      const cleanDst = d.trim();
-      const dstKey = normalize(cleanDst);
-      if (cleanDst && !bucket.seen.has(dstKey)) {
-        bucket.seen.add(dstKey);
-        bucket.dsts.push(cleanDst);
+      for (const other of allLangs()) {
+        if (other.key === langKey) continue;
+        state.rows[0][other.key] = hasText
+          ? translateTextByGlossary(value, langKey, other.key)
+          : "";
       }
+
+      syncBoxesDom();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
-  }
-
-  for (const entry of state.entries) {
-    const rawSrc = (entry[sourceLangKey] || "").trim();
-    const rawDst = (entry[targetLangKey] || "").trim();
-    if (!rawSrc || !rawDst) continue;
-
-    const dstParts = entry.type === "oracion" ? [rawDst] : splitEquivalents(rawDst);
-    const srcParts = entry.type === "oracion" ? [rawSrc] : splitEquivalents(rawSrc);
-
-    addMapping(rawSrc, dstParts);
-    if (srcParts.length > 1) {
-      for (const part of srcParts) {
-        addMapping(part, dstParts);
-      }
-    }
-  }
-
-  const exact = map.get(normalize(text));
-  if (exact && exact.dsts.length > 0) {
-    return exact.dsts.join(" / ");
-  }
-
-  const terms = [...map.values()].sort((a, b) => b.src.length - a.src.length);
-  if (terms.length === 0) return text;
-
-  const boundaryLeft = "(^|[^\\p{L}\\p{N}'’])";
-  const boundaryRight = "(?=$|[^\\p{L}\\p{N}'’])";
-  const regex = new RegExp(
-    `${boundaryLeft}(${terms.map((t) => escapeRegExp(t.src)).join("|")})${boundaryRight}`,
-    "giu"
-  );
-
-  let result = "";
-  let lastIndex = 0;
-  for (const match of text.matchAll(regex)) {
-    const prefix = match[1];
-    const word = match[2];
-    const wordStart = match.index + prefix.length;
-    const found = map.get(normalize(word));
-    result += text.slice(lastIndex, wordStart);
-    result += found && found.dsts.length > 0 ? found.dsts.join(" / ") : word;
-    lastIndex = wordStart + word.length;
-  }
-  result += text.slice(lastIndex);
-  return result;
-}
-
-
-function handleRowInput(rowIndex, langKey, value) {
-  state.rows[rowIndex][langKey] = value;
-  const hasText = Boolean(normalize(value));
-
-  for (const other of state.langs) {
-    if (other.key === langKey) continue;
-    state.rows[rowIndex][other.key] = hasText
-      ? translateTextByGlossary(value, langKey, other.key)
-      : "";
-  }
-
-  syncRowDom(rowIndex);
-  saveState();
-}
-
 
     function renderAll() {
-      renderTopInputs();
       renderVariants();
     }
-
     document.getElementById("btn-add-lang").addEventListener("click", () => {
-      const name = prompt("Nombre del nuevo idioma o variante (ej. Inglés):");
-      if (!name || !name.trim()) return;
-      const color = PALETTE[state.langs.length % PALETTE.length];
-      const key = `lang_${Date.now()}`;
-      state.langs.push({ key, name: name.trim(), ...color });
-      state.rows.forEach((r) => { r[key] = ""; });
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById("btn-clear-top").addEventListener("click", () => {
-      for (const lang of state.langs) topDraft[lang.key] = "";
-      renderTopInputs();
+      addLanguage("shared");
     });
 
     document.getElementById("btn-link").addEventListener("click", () => {
-      const values = {};
-      for (const l of state.langs) {
-        values[l.key] = (document.getElementById(`in-${l.key}`)?.value || "").trim();
-        topDraft[l.key] = values[l.key];
-      }
       const type = document.querySelector('input[name="entryType"]:checked').value;
-      if (Object.values(values).filter(Boolean).length < 2) {
-        setStatus("Escribe al menos dos idiomas o variantes para poder vincular.");
+      const now = Date.now();
+      const sharedVals = {};
+      const personalVals = {};
+      let sharedFilled = 0;
+      let personalFilled = 0;
+
+      for (const l of state.langs) {
+        const v = (state.rows[0][l.key] || "").trim();
+        sharedVals[l.key] = v;
+        if (v) sharedFilled++;
+      }
+
+      for (const l of personalState.langs) {
+        const v = (state.rows[0][l.key] || "").trim();
+        personalVals[l.key] = v;
+        if (v) personalFilled++;
+      }
+
+      if (sharedFilled + personalFilled < 2) {
+        setStatus("Escribe texto en al menos dos idiomas para poder vincular.");
         return;
       }
 
-      const existing = state.entries.find((e) =>
-        state.langs.some((l) => values[l.key] && normalize(e[l.key]) === normalize(values[l.key]) && e.type === type)
-      );
-      if (existing) {
-        Object.entries(values).forEach(([k, v]) => { if (v) existing[k] = v; });
-      } else {
-        state.entries.unshift({ id: Date.now(), type, ...values });
+      let savedShared = false;
+      let savedPersonal = false;
+
+      if (sharedFilled >= 2) {
+        const existing = state.entries.find((e) =>
+          state.langs.some(
+            (l) => sharedVals[l.key] && normalize(e[l.key]) === normalize(sharedVals[l.key]) && e.type === type
+          )
+        );
+        if (existing) {
+          Object.entries(sharedVals).forEach(([k, v]) => { if (v) existing[k] = v; });
+          existing.updatedAt = now;
+        } else {
+          state.entries.unshift({ id: now, updatedAt: now, type, ...sharedVals });
+        }
+        saveSharedState();
+        savedShared = true;
       }
 
-      saveState();
-      updateTopInputColors();
-      state.rows.forEach((_, idx) => syncRowDom(idx));
-      setStatus("Vinculado y guardado en el glosario (texto marcado en negro).");
+      if (personalFilled >= 1 && sharedFilled + personalFilled >= 2) {
+        const mergedPersonal = { ...sharedVals, ...personalVals };
+        const cols = allLangs();
+        const existingP = personalState.entries.find((e) =>
+          cols.some(
+            (l) => mergedPersonal[l.key] && normalize(e[l.key]) === normalize(mergedPersonal[l.key]) && e.type === type
+          )
+        );
+        if (existingP) {
+          Object.entries(mergedPersonal).forEach(([k, v]) => { if (v) existingP[k] = v; });
+          existingP.updatedAt = now;
+        } else {
+          personalState.entries.unshift({ id: now + 1, updatedAt: now, type, ...mergedPersonal });
+        }
+        savePersonalState();
+        savedPersonal = true;
+      }
+
+      syncBoxesDom();
+      if (savedShared && savedPersonal) {
+        setStatus("Grupo actualizado en Firebase y vínculo personal guardado solo en este dispositivo.");
+      } else if (savedPersonal) {
+        setStatus("Guardado solo en tu glosario personal (no se comparte con el grupo).");
+      } else {
+        setStatus("Vinculado y guardado en el glosario compartido.");
+      }
     });
 
-    document.getElementById("btn-remove-row").addEventListener("click", () => {
-      state.rows = state.rows.map(() => emptyRow(state.langs));
-      saveState();
-      state.rows.forEach((_, idx) => syncRowDom(idx));
-      const firstKey = state.langs[0]?.key;
-      const firstInput = firstKey ? document.querySelector(`.row-input[data-row="0"][data-lang="${firstKey}"]`) : null;
+    document.getElementById("btn-clear-boxes").addEventListener("click", () => {
+      state.rows = [{}];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncBoxesDom();
+      const firstKey = allLangs()[0]?.key;
+      const firstInput = firstKey ? document.querySelector(`.row-input[data-lang="${firstKey}"]`) : null;
       if (firstInput) firstInput.focus();
-      setStatus("Cuadros inferiores limpios. Ya puedes escribir de nuevo.");
+      setStatus("Cuadros limpios. Ya puedes escribir de nuevo.");
     });
-
-    const dialog = document.getElementById("glossary-dialog");
-    const searchInput = document.getElementById("glossary-search");
-
-        function renderGlossary() {
-      const q = normalize(searchInput.value);
-      const thead = document.getElementById("glossary-thead");
-      const tbody = document.getElementById("glossary-tbody");
-      thead.innerHTML = `<tr><th>Tipo</th>${state.langs.map((l) => `<th>${escapeHtml(l.name)}</th>`).join("")}<th>Acciones</th></tr>`;
-      tbody.innerHTML = "";
+    function renderGlossaryTable(cfg) {
+      const q = normalize(cfg.searchEl.value);
+      cfg.theadEl.innerHTML = `<tr><th>Tipo</th>${cfg.cols.map((l) => `<th>${escapeHtml(l.name)}</th>`).join("")}<th>Acciones</th></tr>`;
+      cfg.tbodyEl.innerHTML = "";
 
       const barTr = document.createElement("tr");
       const barTd = document.createElement("td");
-      barTd.colSpan = state.langs.length + 2;
+      barTd.colSpan = cfg.cols.length + 2;
       const bar = document.createElement("div");
       bar.className = "cell-actions";
 
@@ -812,31 +1117,24 @@ function handleRowInput(rowIndex, langKey, value) {
       addRowBtn.className = "btn-primary btn-mini";
       addRowBtn.textContent = "+ Agregar palabra / oración";
       addRowBtn.addEventListener("click", () => {
-        editingEntryId = "__new__";
-        renderGlossary();
+        cfg.setEditingId("__new__");
+        cfg.rerender();
       });
 
       const addColBtn = document.createElement("button");
       addColBtn.type = "button";
       addColBtn.className = "btn-neutral btn-mini";
-      addColBtn.textContent = "+ Agregar idioma";
+      addColBtn.textContent = cfg.scope === "personal" ? "+ Agregar idioma personal" : "+ Agregar idioma";
       addColBtn.addEventListener("click", () => {
-        const name = prompt("Nombre del nuevo idioma o variante:");
-        if (!name || !name.trim()) return;
-        const color = PALETTE[state.langs.length % PALETTE.length];
-        const key = `lang_${Date.now()}`;
-        state.langs.push({ key, name: name.trim(), ...color });
-        state.rows.forEach((r) => { r[key] = ""; });
-        saveState();
-        renderAll();
-        renderGlossary();
+        addLanguage(cfg.scope);
+        cfg.rerender();
       });
 
       bar.appendChild(addRowBtn);
       bar.appendChild(addColBtn);
       barTd.appendChild(bar);
       barTr.appendChild(barTd);
-      tbody.appendChild(barTr);
+      cfg.tbodyEl.appendChild(barTr);
 
       function buildEditorRow(entry, isNew) {
         const tr = document.createElement("tr");
@@ -848,7 +1146,7 @@ function handleRowInput(rowIndex, langKey, value) {
         tr.appendChild(typeTd);
 
         const inputs = {};
-                state.langs.forEach((l, colIdx) => {
+        cfg.cols.forEach((l, colIdx) => {
           const td = document.createElement("td");
           const inp = document.createElement("input");
           inp.type = "text";
@@ -866,7 +1164,7 @@ function handleRowInput(rowIndex, langKey, value) {
 
             if (lines.length === 1) {
               lines[0].forEach((val, offset) => {
-                const target = state.langs[colIdx + offset];
+                const target = cfg.cols[colIdx + offset];
                 if (target && inputs[target.key]) inputs[target.key].value = val;
               });
               setStatus("Celdas repartidas en cada idioma. Revisa y pulsa Guardar.");
@@ -874,23 +1172,23 @@ function handleRowInput(rowIndex, langKey, value) {
             }
 
             let added = 0;
+            const baseStamp = Date.now();
             for (const cells of lines) {
-              if (colIdx === 0 && normalize(cells[0]) === normalize(state.langs[0].name)) continue;
+              if (colIdx === 0 && cfg.cols[0] && normalize(cells[0]) === normalize(cfg.cols[0].name)) continue;
               const values = {};
-              state.langs.forEach((lang, idx) => {
+              cfg.cols.forEach((lang, idx) => {
                 values[lang.key] = idx >= colIdx ? (cells[idx - colIdx] || "") : "";
               });
               if (Object.values(values).filter(Boolean).length >= 2) {
-                state.entries.unshift({ id: Date.now() + added, type: sel.value, ...values });
+                cfg.entries.unshift({ id: baseStamp + added, updatedAt: baseStamp + added, type: sel.value, ...values });
                 added++;
               }
             }
             if (added > 0) {
-              editingEntryId = null;
-              saveState();
-              renderGlossary();
-              updateTopInputColors();
-              state.rows.forEach((_, idx) => syncRowDom(idx));
+              cfg.setEditingId(null);
+              cfg.save();
+              cfg.rerender();
+              syncBoxesDom();
               setStatus(`Se agregaron ${added} filas desde la tabla.`);
             }
           });
@@ -898,8 +1196,6 @@ function handleRowInput(rowIndex, langKey, value) {
           td.appendChild(inp);
           tr.appendChild(td);
         });
-
-
         const actTd = document.createElement("td");
         actTd.className = "cell-actions";
         const saveBtn = document.createElement("button");
@@ -908,22 +1204,23 @@ function handleRowInput(rowIndex, langKey, value) {
         saveBtn.textContent = "Guardar";
         saveBtn.addEventListener("click", () => {
           const values = {};
-          for (const l of state.langs) values[l.key] = inputs[l.key].value.trim();
+          for (const l of cfg.cols) values[l.key] = inputs[l.key].value.trim();
           if (Object.values(values).filter(Boolean).length < 2) {
             setStatus("Escribe al menos dos idiomas para guardar.");
             return;
           }
+          const stamp = Date.now();
           if (isNew) {
-            state.entries.unshift({ id: Date.now(), type: sel.value, ...values });
+            cfg.entries.unshift({ id: stamp, updatedAt: stamp, type: sel.value, ...values });
           } else {
             entry.type = sel.value;
+            entry.updatedAt = stamp;
             Object.assign(entry, values);
           }
-          editingEntryId = null;
-          saveState();
-          renderGlossary();
-          updateTopInputColors();
-          state.rows.forEach((_, idx) => syncRowDom(idx));
+          cfg.setEditingId(null);
+          cfg.save();
+          cfg.rerender();
+          syncBoxesDom();
           setStatus(isNew ? "Agregado al glosario." : "Entrada del glosario actualizada.");
         });
 
@@ -932,8 +1229,8 @@ function handleRowInput(rowIndex, langKey, value) {
         cancelBtn.className = "btn-neutral btn-mini";
         cancelBtn.textContent = "Cancelar";
         cancelBtn.addEventListener("click", () => {
-          editingEntryId = null;
-          renderGlossary();
+          cfg.setEditingId(null);
+          cfg.rerender();
         });
 
         actTd.appendChild(saveBtn);
@@ -942,52 +1239,139 @@ function handleRowInput(rowIndex, langKey, value) {
         return tr;
       }
 
-      if (editingEntryId === "__new__") {
-        tbody.appendChild(buildEditorRow({ type: "palabra" }, true));
+      const currentEdit = cfg.getEditingId();
+      if (currentEdit === "__new__") {
+        cfg.tbodyEl.appendChild(buildEditorRow({ type: "palabra" }, true));
       }
 
-      const filtered = state.entries.filter((e) =>
-        !q || state.langs.some((l) => normalize(e[l.key]).includes(q))
+      const filtered = cfg.entries.filter((e) =>
+        !q || cfg.cols.some((l) => normalize(e[l.key]).includes(q))
       );
-      if (filtered.length === 0 && editingEntryId !== "__new__") {
+      if (filtered.length === 0 && currentEdit !== "__new__") {
         const emptyTr = document.createElement("tr");
-        emptyTr.innerHTML = `<td colspan="${state.langs.length + 2}" style="color:#64748b;text-align:center;">No hay registros guardados todavía.</td>`;
-        tbody.appendChild(emptyTr);
+        emptyTr.innerHTML = `<td colspan="${cfg.cols.length + 2}" style="color:#64748b;text-align:center;">No hay registros guardados todavía.</td>`;
+        cfg.tbodyEl.appendChild(emptyTr);
         return;
       }
 
       for (const entry of filtered) {
-        if (editingEntryId === entry.id) {
-          tbody.appendChild(buildEditorRow(entry, false));
+        if (currentEdit === entry.id) {
+          cfg.tbodyEl.appendChild(buildEditorRow(entry, false));
         } else {
           const tr = document.createElement("tr");
-          const cells = state.langs.map((l) => `<td>${escapeHtml(entry[l.key] || "—")}</td>`).join("");
+          const cells = cfg.cols.map((l) => `<td>${escapeHtml(entry[l.key] || "—")}</td>`).join("");
           tr.innerHTML = `<td><span class="badge">${entry.type === "oracion" ? "Oración" : "Palabra"}</span></td>${cells}<td><div class="cell-actions"><button type="button" class="btn-neutral btn-mini btn-edit">Editar</button><button type="button" class="btn-soft btn-mini btn-del">Borrar</button></div></td>`;
           tr.querySelector(".btn-edit").addEventListener("click", () => {
-            editingEntryId = entry.id;
-            renderGlossary();
+            cfg.setEditingId(entry.id);
+            cfg.rerender();
           });
           tr.querySelector(".btn-del").addEventListener("click", () => {
-            state.entries = state.entries.filter((item) => item.id !== entry.id);
-            saveState();
-            renderGlossary();
-            updateTopInputColors();
-            state.rows.forEach((_, idx) => syncRowDom(idx));
+            cfg.onDelete(entry);
+            cfg.rerender();
+            syncBoxesDom();
           });
-          tbody.appendChild(tr);
+          cfg.tbodyEl.appendChild(tr);
         }
       }
     }
+    const sharedDialog = document.getElementById("glossary-dialog");
+    const sharedSearch = document.getElementById("glossary-search");
+    const personalDialog = document.getElementById("personal-dialog");
+    const personalSearch = document.getElementById("personal-search");
 
+    function renderSharedGlossary() {
+      renderGlossaryTable({
+        scope: "shared",
+        cols: state.langs,
+        entries: state.entries,
+        searchEl: sharedSearch,
+        theadEl: document.getElementById("glossary-thead"),
+        tbodyEl: document.getElementById("glossary-tbody"),
+        getEditingId: () => sharedEditingId,
+        setEditingId: (v) => { sharedEditingId = v; },
+        save: () => saveSharedState(),
+        rerender: renderSharedGlossary,
+        onDelete: (entry) => {
+          state.entries = state.entries.filter((item) => item.id !== entry.id);
+          state.deletedIds[String(entry.id)] = Date.now();
+          saveSharedState();
+        }
+      });
+    }
 
+    function renderPersonalGlossary() {
+      renderGlossaryTable({
+        scope: "personal",
+        cols: allLangs(),
+        entries: personalState.entries,
+        searchEl: personalSearch,
+        theadEl: document.getElementById("personal-thead"),
+        tbodyEl: document.getElementById("personal-tbody"),
+        getEditingId: () => personalEditingId,
+        setEditingId: (v) => { personalEditingId = v; },
+        save: () => savePersonalState(),
+        rerender: renderPersonalGlossary,
+        onDelete: (entry) => {
+          personalState.entries = personalState.entries.filter((item) => item.id !== entry.id);
+          savePersonalState();
+        }
+      });
+    }
 
     document.getElementById("btn-glossary").addEventListener("click", () => {
-      renderGlossary();
-      dialog.showModal();
+      renderSharedGlossary();
+      sharedDialog.showModal();
+    });
+    document.getElementById("btn-close-glossary").addEventListener("click", () => sharedDialog.close());
+    sharedSearch.addEventListener("input", renderSharedGlossary);
+
+    document.getElementById("btn-open-personal").addEventListener("click", () => {
+      renderPersonalGlossary();
+      personalDialog.showModal();
+    });
+    document.getElementById("btn-close-personal").addEventListener("click", () => personalDialog.close());
+    personalSearch.addEventListener("input", renderPersonalGlossary);
+
+    document.getElementById("btn-clear-glossary").addEventListener("click", () => {
+      if (!verifyClearPin("el glosario compartido")) return;
+      state.entries = [];
+      state.clearedAt = Date.now();
+      sharedEditingId = null;
+      saveSharedState();
+      renderSharedGlossary();
+      syncBoxesDom();
+      setStatus("Glosario compartido vaciado.");
     });
 
-    document.getElementById("btn-close-glossary").addEventListener("click", () => dialog.close());
-    searchInput.addEventListener("input", renderGlossary);
+    document.getElementById("btn-clear-personal").addEventListener("click", () => {
+      if (!verifyClearPin("tu glosario personal")) return;
+      personalState.entries = [];
+      personalEditingId = null;
+      savePersonalState();
+      renderPersonalGlossary();
+      syncBoxesDom();
+      setStatus("Glosario personal vaciado.");
+    });
+
+    document.getElementById("btn-share-app").addEventListener("click", () => {
+      const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+      if (navigator.share) {
+        navigator.share({
+          title: "Traductor y Glosario de Kaqchikel",
+          text: "Abre la aplicación del traductor de Kaqchikel:",
+          url: cleanUrl
+        }).catch(() => {});
+      } else {
+        copyTextToClipboard(cleanUrl, "el enlace de la aplicación");
+      }
+    });
+
+    document.getElementById("btn-zoom-out").addEventListener("click", () => {
+      applyScale(getSavedScale() - 0.1);
+    });
+    document.getElementById("btn-zoom-in").addEventListener("click", () => {
+      applyScale(getSavedScale() + 0.1);
+    });
 
     document.getElementById("btn-sync").addEventListener("click", async () => {
       const current = localStorage.getItem(FIREBASE_KEY) || "";
@@ -1000,7 +1384,8 @@ function handleRowInput(rowIndex, langKey, value) {
     });
 
     document.getElementById("btn-backup").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const payload = { ...state, personal: personalState };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1023,11 +1408,19 @@ function handleRowInput(rowIndex, langKey, value) {
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result));
-          if (!Array.isArray(parsed.entries) || !Array.isArray(parsed.rows)) throw new Error();
+          if (!Array.isArray(parsed.entries)) throw new Error();
           if (Array.isArray(parsed.langs) && parsed.langs.length > 0) state.langs = parsed.langs;
           state.entries = parsed.entries;
-          state.rows = parsed.rows.length > 0 ? parsed.rows : [emptyRow(state.langs)];
-          saveState();
+          state.deletedIds = parsed.deletedIds && typeof parsed.deletedIds === "object" ? parsed.deletedIds : {};
+          state.deletedLangKeys = parsed.deletedLangKeys && typeof parsed.deletedLangKeys === "object" ? parsed.deletedLangKeys : {};
+          state.clearedAt = parsed.clearedAt || 0;
+          state.rows = collapseRows(parsed.rows);
+          if (parsed.personal && typeof parsed.personal === "object") {
+            personalState.langs = Array.isArray(parsed.personal.langs) ? parsed.personal.langs : [];
+            personalState.entries = Array.isArray(parsed.personal.entries) ? parsed.personal.entries : [];
+            savePersonalState();
+          }
+          saveSharedState();
           renderAll();
           setStatus("Backup restaurado correctamente.");
         } catch (_) {
@@ -1037,9 +1430,11 @@ function handleRowInput(rowIndex, langKey, value) {
       reader.readAsText(file);
     });
 
+    applyScale(getSavedScale());
     renderAll();
     pullFromFirebase(true);
     connectFirebaseStream();
   </script>
 </body>
 </html>
+
