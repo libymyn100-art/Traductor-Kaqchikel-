@@ -1112,7 +1112,7 @@
     });
     function renderGlossaryTable(cfg) {
       const q = normalize(cfg.searchEl.value);
-      cfg.theadEl.innerHTML = `<tr><th>Tipo</th>${cfg.cols.map((l) => `<th>${escapeHtml(l.name)}</th>`).join("")}<th>Acciones</th></tr>`;
+      cfg.theadEl.innerHTML = `<tr><th>Tipo</th>${cfg.cols.map((l) => `<th style="background:${l.head};color:#fff;">${escapeHtml(l.name)}</th>`).join("")}<th>Acciones</th></tr>`;
       cfg.tbodyEl.innerHTML = "";
 
       const barTr = document.createElement("tr");
