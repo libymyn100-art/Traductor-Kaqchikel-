@@ -393,6 +393,15 @@
       color: var(--text);
       font-weight: 600;
     }
+        #assignments-dialog {
+      width: min(920px, 100vw);
+      max-width: 920px;
+      max-height: 96vh;
+      background: var(--bg);
+      border: none;
+      padding: calc(18px * var(--scale));
+    }
+
   </style>
 </head>
 <body>
@@ -1789,20 +1798,69 @@
       renderAssignments();
     });
 
+        function stripSpeakerPrefix(text) {
+      return String(text || "").replace(/^[^:\n]{1,30}:\s*/, "").trim();
+    }
+
+    function resolveGlossaryLangKey(card) {
+      const cardNorm = normalize(card.name);
+      const exact = state.langs.find((l) => normalize(l.name) === cardNorm);
+      if (exact) return exact.key;
+      const partial = state.langs.find(
+        (l) => normalize(l.name).includes(cardNorm) || cardNorm.includes(normalize(l.name))
+      );
+      return partial ? partial.key : card.key;
+    }
+
     document.getElementById("btn-assign-link-all").addEventListener("click", () => {
       const now = Date.now();
       let linked = 0;
+
       assignmentsState.lines.forEach((line, idx) => {
-        const entry = { id: now + idx, updatedAt: now + idx, type: "oracion" };
+        const values = {};
         let filled = 0;
+
         assignmentsState.cards.forEach((card) => {
-          const val = (line.texts && line.texts[card.key] ? line.texts[card.key] : "").trim();
-          if (!val) return;
-          const matchLang = state.langs.find((l) => normalize(l.name).includes(normalize(card.name)));
-          const targetKey = matchLang ? matchLang.key : card.key;
-          entry[targetKey] = val;
+          const raw = (line.texts && line.texts[card.key] ? line.texts[card.key] : "").trim();
+          const clean = stripSpeakerPrefix(raw);
+          if (!clean) return;
+          const targetKey = resolveGlossaryLangKey(card);
+          values[targetKey] = clean;
           filled++;
         });
+
+        if (filled < 2) return;
+
+        const existing = state.entries.find((e) =>
+          Object.entries(values).some(([k, v]) => v && normalize(e[k]) === normalize(v))
+        );
+
+        if (existing) {
+          Object.assign(existing, values);
+          existing.type = "oracion";
+          existing.updatedAt = now + idx;
+        } else {
+          state.entries.unshift({
+            id: now + idx,
+            updatedAt: now + idx,
+            type: "oracion",
+            ...values
+          });
+        }
+        linked++;
+      });
+
+      if (linked === 0) {
+        alert("Escribe la frase en al menos dos tarjetas de la misma línea para vincular.");
+        return;
+      }
+
+      saveSharedState();
+      syncBoxesDom();
+      if (document.getElementById("glossary-dialog").open) renderSharedGlossary();
+      alert(`Se guardaron ${linked} oración(es) en el glosario.`);
+    });
+
         if (filled >= 2) {
           state.entries.unshift(entry);
           linked++;
