@@ -60,7 +60,6 @@
       font-size: calc(0.88rem * var(--scale));
       color: var(--muted);
     }
-
     .type-group,
     .btn-group,
     .bottom-actions,
@@ -136,7 +135,6 @@
       font-weight: 700;
       letter-spacing: 0.02em;
     }
-
     .header-btns {
       display: flex;
       flex-wrap: wrap;
@@ -217,7 +215,6 @@
       min-width: 44px;
       text-align: center;
     }
-
     dialog {
       width: min(880px, 95vw);
       max-height: 86vh;
@@ -302,49 +299,100 @@
       align-items: center;
       gap: 8px;
     }
-        .btn-sky { background: #0284c7; color: #fff; }
+
+    .btn-sky { background: #0284c7; color: #fff; }
     .btn-teal { background: #0d9488; color: #fff; }
     .btn-indigo { background: #4f46e5; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
     .btn-plum { background: #7c3aed; color: #fff; }
     .btn-cyan { background: #0891b2; color: #fff; }
     .btn-wa { background: #16a34a; color: #fff; }
-    .assign-cards { display: flex; flex-direction: column; gap: 12px; }
+
+    .assign-cards { display: flex; flex-direction: column; gap: 14px; }
+    .assign-rows { display: flex; flex-direction: column; gap: 8px; }
     .assign-line {
       display: grid;
-      grid-template-columns: minmax(90px, 130px) 1fr auto;
-      gap: 6px;
+      grid-template-columns: 24px 1fr;
+      gap: 6px 8px;
       align-items: start;
-      margin-bottom: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #f8fafc;
+      padding: 6px 10px;
     }
-    .assign-speaker,
-    .assign-text,
-    .assign-color {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 7px 9px;
-      font: inherit;
-      font-size: calc(0.88rem * var(--scale));
-      background: #fff;
+    .assign-num {
+      font-size: calc(0.8rem * var(--scale));
+      color: #64748b;
+      font-weight: 600;
+      padding-top: 4px;
+      text-align: right;
     }
-    .assign-speaker { font-weight: 700; }
     .assign-text {
       width: 100%;
-      min-height: 38px;
+      min-height: 28px;
+      border: none;
+      background: transparent;
       resize: none;
       overflow: hidden;
+      font: inherit;
+      font-size: calc(0.92rem * var(--scale));
       line-height: 1.45;
+      padding: 2px 0;
     }
-    .assign-line-tools {
+    .assign-text:focus { outline: none; }
+    .assign-card-bar {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    @media (max-width: 560px) {
-      .assign-line { grid-template-columns: 1fr; }
-      .assign-line-tools { flex-direction: row; }
+    .assign-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
-
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-dot.active {
+      border-color: #0f172a;
+      transform: scale(1.18);
+    }
+    .assign-speakers-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 170px;
+    }
+    .assign-speakers-input {
+      width: 145px;
+      padding: 4px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font: inherit;
+      font-size: calc(0.8rem * var(--scale));
+      background: #fff;
+    }
+    .speaker-chip {
+      padding: 3px 9px;
+      font-size: calc(0.78rem * var(--scale));
+      border-radius: 99px;
+      background: #e2e8f0;
+      color: var(--text);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -368,19 +416,17 @@
         <button type="button" class="btn-primary" id="btn-link">Vincular</button>
         <button type="button" class="btn-neutral" id="btn-add-lang">+ Agregar idioma</button>
         <button type="button" class="btn-soft" id="btn-clear-boxes">Limpiar cuadros</button>
-       <button type="button" class="btn-cyan" id="btn-assignments">Asignaciones</button>
-
+        <button type="button" class="btn-cyan" id="btn-assignments">Asignaciones</button>
       </div>
     </div>
 
     <div class="status" id="status-msg"></div>
 
-    <div class="bottom-actions">   
+    <div class="bottom-actions">
       <button type="button" class="btn-sky" id="btn-glossary">Glosario</button>
       <button type="button" class="btn-teal" id="btn-sync">Sincronizar Firebase</button>
       <button type="button" class="btn-indigo" id="btn-backup">Backup</button>
       <button type="button" class="btn-amber" id="btn-restore">Restaurar backup</button>
-
       <input type="file" id="restore-file" accept=".json,application/json" hidden />
       <div class="zoom-group" aria-label="Tamaño de texto e interfaz">
         <button type="button" class="btn-neutral btn-mini" id="btn-zoom-out">A-</button>
@@ -404,9 +450,8 @@
     </div>
     <div class="dialog-footer">
       <div class="cell-actions">
-                <button type="button" class="btn-plum btn-mini" id="btn-open-personal">Glosario personal</button>
+        <button type="button" class="btn-plum btn-mini" id="btn-open-personal">Glosario personal</button>
         <button type="button" class="btn-cyan btn-mini" id="btn-share-app">Compartir aplicación</button>
-
       </div>
       <button type="button" class="btn-danger btn-mini" id="btn-clear-glossary">Vaciar glosario</button>
     </div>
@@ -429,30 +474,29 @@
       <button type="button" class="btn-danger btn-mini" id="btn-clear-personal">Vaciar glosario personal</button>
     </div>
   </dialog>
-    <dialog id="assignments-dialog">
+
+  <dialog id="assignments-dialog">
     <div class="glossary-top">
-      <h2 style="margin:0;font-size:calc(1.1rem * var(--scale));">Asignaciones y diálogos (en la nube)</h2>
+      <h2 style="margin:0;font-size:calc(1.1rem * var(--scale));">Asignaciones y diálogos</h2>
       <button type="button" class="btn-neutral" id="btn-close-assignments">Cerrar</button>
-    </div>
-    <div class="cell-actions" style="margin-bottom:12px;">
-      <button type="button" class="btn-primary btn-mini" id="btn-assign-add-line">+ Agregar línea</button>
-      <button type="button" class="btn-indigo btn-mini" id="btn-assign-add-card">+ Agregar tarjeta</button>
-      <button type="button" class="btn-teal btn-mini" id="btn-assign-link-all">Vincular líneas</button>
-      <button type="button" class="btn-wa btn-mini" id="btn-assign-wa">Compartir por WhatsApp</button>
     </div>
     <div id="assignments-cards" class="assign-cards"></div>
     <div class="dialog-footer">
-      <span style="font-size:calc(0.8rem * var(--scale));color:var(--muted);">Sincronizado en Firebase. Borrar requiere contraseña.</span>
-      <button type="button" class="btn-danger btn-mini" id="btn-assign-clear">Vaciar asignaciones</button>
+      <div class="cell-actions">
+        <button type="button" class="btn-indigo btn-mini" id="btn-assign-add-card">+ Agregar tarjeta</button>
+        <button type="button" class="btn-teal btn-mini" id="btn-assign-link-all">Vincular líneas</button>
+        <button type="button" class="btn-wa btn-mini" id="btn-assign-wa">Compartir por WhatsApp</button>
+      </div>
+      <button type="button" class="btn-danger btn-mini" id="btn-assign-clear">Vaciar texto</button>
     </div>
   </dialog>
-
   <script>
     const STORAGE_KEY = "kaqchikel_traductor_v2";
     const PERSONAL_KEY = "kaqchikel_glosario_personal_v1";
     const FIREBASE_KEY = "kaqchikel_firebase_url_v1";
     const SCALE_KEY = "kaqchikel_ui_scale_v1";
     const PIN_KEY = "kaqchikel_clear_pin_v1";
+    const ASSIGN_LOCAL_KEY = "kaqchikel_asignaciones_local_v1";
 
     const PALETTE = [
       { head: "#1e3a5f", txt: "#111827", hl: "#dbeafe" },
@@ -536,7 +580,6 @@
       } catch (_) {}
       return { langs: [], entries: [] };
     }
-
     const state = loadSharedState();
     const personalState = loadPersonalState();
     let pushTimer = null;
@@ -568,6 +611,7 @@
       const n = parseFloat(localStorage.getItem(SCALE_KEY) || "1");
       return Number.isFinite(n) ? n : 1;
     }
+
     function verifyClearPin(label) {
       const saved = localStorage.getItem(PIN_KEY);
       if (!saved) {
@@ -987,14 +1031,14 @@
         delBtn.type = "button";
         delBtn.className = "btn-head";
         delBtn.textContent = "Eliminar idioma";
-                delBtn.addEventListener("click", () => {
+        delBtn.addEventListener("click", () => {
           if (!isPersonal && state.langs.length <= 2) {
             setStatus("Debes conservar al menos dos idiomas del grupo.");
             return;
           }
           if (!isPersonal && normalize(lang.name).includes("kaqchikel")) {
             const pass = prompt(`"${lang.name}" está protegida. Escribe la contraseña para eliminarla:`);
-            if (pass !== "GRUPO KAQCHIKEL") {
+            if ((pass || "").trim() !== "GRUPO KAQCHIKEL") {
               setStatus("Contraseña incorrecta. No se eliminó la tarjeta.");
               return;
             }
@@ -1014,7 +1058,6 @@
           if (document.getElementById("glossary-dialog").open) renderSharedGlossary();
           if (document.getElementById("personal-dialog").open) renderPersonalGlossary();
         });
-
 
         headerBtns.appendChild(copyBtn);
         headerBtns.appendChild(renameBtn);
@@ -1058,7 +1101,6 @@
         autoResizeBox(ta, hl);
       });
     }
-
     function syncBoxesDom() {
       const activeRow = state.rows[0] || {};
       for (const lang of allLangs()) {
@@ -1089,6 +1131,7 @@
     function renderAll() {
       renderVariants();
     }
+
     document.getElementById("btn-add-lang").addEventListener("click", () => {
       addLanguage("shared");
     });
@@ -1269,6 +1312,7 @@
           td.appendChild(inp);
           tr.appendChild(td);
         });
+
         const actTd = document.createElement("td");
         actTd.className = "cell-actions";
         const saveBtn = document.createElement("button");
@@ -1332,8 +1376,7 @@
           cfg.tbodyEl.appendChild(buildEditorRow(entry, false));
         } else {
           const tr = document.createElement("tr");
-                    const cells = cfg.cols.map((l) => `<td style="color:${l.head};font-weight:600;">${escapeHtml(entry[l.key] || "—")}</td>`).join("");
-
+          const cells = cfg.cols.map((l) => `<td style="color:${l.head};font-weight:600;">${escapeHtml(entry[l.key] || "—")}</td>`).join("");
           tr.innerHTML = `<td><span class="badge">${entry.type === "oracion" ? "Oración" : "Palabra"}</span></td>${cells}<td><div class="cell-actions"><button type="button" class="btn-neutral btn-mini btn-edit">Editar</button><button type="button" class="btn-soft btn-mini btn-del">Borrar</button></div></td>`;
           tr.querySelector(".btn-edit").addEventListener("click", () => {
             cfg.setEditingId(entry.id);
@@ -1348,30 +1391,88 @@
         }
       }
     }
-        const ASSIGN_COLORS = [
+    const ASSIGN_COLORS = [
       { id: "negro", label: "Negro", hex: "#111827" },
       { id: "azul", label: "Azul", hex: "#1d4ed8" },
       { id: "rojo", label: "Rojo", hex: "#dc2626" },
       { id: "verde", label: "Verde", hex: "#15803d" },
-      { id: "morado", label: "Morado", hex: "#7c3aed" }
+      { id: "morado", label: "Morado", hex: "#7c3aed" },
+      { id: "cafe", label: "Café", hex: "#92400e" }
     ];
 
+    let assignmentsState = null;
+    let activeAssignLineId = null;
+    let assignStream = null;
+    let assignPushTimer = null;
+
+    function makeEmptyAssignLine(cards) {
+      const texts = {};
+      cards.forEach((c) => { texts[c.key] = ""; });
+      const col = assignmentsState && assignmentsState.activeColor
+        ? assignmentsState.activeColor
+        : "#111827";
+      return { id: `line_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, color: col, texts };
+    }
+
+    function lineHasAnyText(line, cards) {
+      return cards.some((c) => line && line.texts && String(line.texts[c.key] || "").trim());
+    }
+
+    function ensureTrailingEmptyLine() {
+      const cards = assignmentsState.cards;
+      if (assignmentsState.lines.length === 0) {
+        assignmentsState.lines.push(makeEmptyAssignLine(cards));
+        return true;
+      }
+      const last = assignmentsState.lines[assignmentsState.lines.length - 1];
+      if (lineHasAnyText(last, cards)) {
+        assignmentsState.lines.push(makeEmptyAssignLine(cards));
+        return true;
+      }
+      return false;
+    }
+
     function defaultAssignments() {
+      const cards = [
+        { key: "es", name: "Español", head: "#1e3a5f" },
+        { key: "kaq", name: "Kaqchikel", head: "#0f6b53" }
+      ];
       return {
-        cards: [
-          { key: "es", name: "Español", head: "#1e3a5f" },
-          { key: "kaq", name: "Kaqchikel", head: "#0f6b53" }
-        ],
-        lines: [
-          { id: "line_1", speaker: "", color: "#111827", texts: { es: "", kaq: "" } }
-        ],
+        cards,
+        lines: [makeEmptyAssignLine(cards)],
+        speakers: "Mynor - Juan",
+        activeColor: "#1d4ed8",
         updatedAt: 0
       };
     }
 
-    let assignmentsState = defaultAssignments();
-    let assignStream = null;
-    let assignPushTimer = null;
+    function normalizeAssignments(raw) {
+      if (!raw || typeof raw !== "object") return defaultAssignments();
+      const cards = Array.isArray(raw.cards) && raw.cards.length > 0 ? raw.cards : defaultAssignments().cards;
+      const lines = Array.isArray(raw.lines) && raw.lines.length > 0 ? raw.lines : [makeEmptyAssignLine(cards)];
+      const normalized = {
+        cards,
+        lines,
+        speakers: typeof raw.speakers === "string" ? raw.speakers : "Mynor - Juan",
+        activeColor: raw.activeColor || "#111827",
+        updatedAt: raw.updatedAt || 0
+      };
+      const last = normalized.lines[normalized.lines.length - 1];
+      if (lineHasAnyText(last, cards)) normalized.lines.push(makeEmptyAssignLine(cards));
+      return normalized;
+    }
+
+    assignmentsState = defaultAssignments();
+    try {
+      const savedLocalAssign = localStorage.getItem(ASSIGN_LOCAL_KEY);
+      if (savedLocalAssign) assignmentsState = normalizeAssignments(JSON.parse(savedLocalAssign));
+    } catch (_) {}
+
+    function saveAssignmentsLocal() {
+      try {
+        localStorage.setItem(ASSIGN_LOCAL_KEY, JSON.stringify(assignmentsState));
+      } catch (_) {}
+    }
 
     function getAssignmentsEndpoint() {
       const base = getFirebaseEndpoint();
@@ -1379,25 +1480,19 @@
       return base.replace(/\.json$/, "_asignaciones.json");
     }
 
-    function normalizeAssignments(raw) {
-      if (!raw || typeof raw !== "object") return defaultAssignments();
-      const cards = Array.isArray(raw.cards) && raw.cards.length > 0 ? raw.cards : defaultAssignments().cards;
-      const lines = Array.isArray(raw.lines) && raw.lines.length > 0 ? raw.lines : defaultAssignments().lines;
-      return { cards, lines, updatedAt: raw.updatedAt || 0 };
-    }
-
     async function pullAssignments(showMsg) {
       const ep = getAssignmentsEndpoint();
       if (!ep) {
-        if (showMsg) setStatus("Configura primero Sincronizar Firebase para usar Asignaciones en la nube.");
+        if (showMsg) setStatus("Modo local activo. Configura Firebase para sincronizar Asignaciones.");
         return;
       }
       try {
         const res = await fetch(ep);
         if (!res.ok) return;
         const remote = await res.json();
-        if (remote) {
+        if (remote && (remote.updatedAt || 0) >= (assignmentsState.updatedAt || 0)) {
           assignmentsState = normalizeAssignments(remote);
+          saveAssignmentsLocal();
           if (document.getElementById("assignments-dialog").open) renderAssignments();
           if (showMsg) setStatus("Asignaciones cargadas desde la nube.");
         }
@@ -1405,24 +1500,22 @@
     }
 
     async function pushAssignments() {
-      const ep = getAssignmentsEndpoint();
-      if (!ep) {
-        setStatus("Configura primero Sincronizar Firebase para guardar en la nube.");
-        return;
-      }
       assignmentsState.updatedAt = Date.now();
+      saveAssignmentsLocal();
+      const ep = getAssignmentsEndpoint();
+      if (!ep) return;
       try {
         await fetch(ep, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(assignmentsState)
         });
-      } catch (_) {
-        setStatus("No se pudo guardar Asignaciones en Firebase.");
-      }
+      } catch (_) {}
     }
 
     function queuePushAssignments() {
+      assignmentsState.updatedAt = Date.now();
+      saveAssignmentsLocal();
       clearTimeout(assignPushTimer);
       assignPushTimer = setTimeout(() => { pushAssignments(); }, 450);
     }
@@ -1441,6 +1534,7 @@
             const payload = JSON.parse(ev.data);
             if (payload && payload.path === "/" && payload.data) {
               assignmentsState = normalizeAssignments(payload.data);
+              saveAssignmentsLocal();
               if (document.getElementById("assignments-dialog").open) renderAssignments();
             } else {
               pullAssignments(false);
@@ -1453,19 +1547,33 @@
     }
     function autoResizeAssign(el) {
       el.style.height = "auto";
-      el.style.height = `${Math.max(38, el.scrollHeight)}px`;
+      el.style.height = `${Math.max(28, el.scrollHeight)}px`;
     }
 
     function requireGroupPassword(actionLabel) {
       const pass = prompt(`Escribe la contraseña para ${actionLabel}:`);
-      if (pass !== "GRUPO KAQCHIKEL") {
-        setStatus("Contraseña incorrecta. No se borró nada.");
+      if ((pass || "").trim() !== "GRUPO KAQCHIKEL") {
+        setStatus("Contraseña incorrecta. No se eliminó la tarjeta.");
         return false;
       }
       return true;
     }
 
+    function parseSpeakersList(raw) {
+      return String(raw || "")
+        .split(/\s*[-,/]\s*/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function getTargetAssignLine() {
+      const byId = assignmentsState.lines.find((l) => l.id === activeAssignLineId);
+      if (byId) return byId;
+      return assignmentsState.lines[assignmentsState.lines.length - 1];
+    }
+
     function renderAssignments() {
+      ensureTrailingEmptyLine();
       const wrap = document.getElementById("assignments-cards");
       if (!wrap) return;
       wrap.innerHTML = "";
@@ -1479,7 +1587,7 @@
         head.style.background = card.head || PALETTE[cardIdx % PALETTE.length].head;
 
         const title = document.createElement("span");
-        title.textContent = card.name.toUpperCase();
+        title.textContent = `${cardIdx + 1} · ${card.name.toUpperCase()}`;
 
         const headBtns = document.createElement("div");
         headBtns.className = "header-btns";
@@ -1489,7 +1597,7 @@
         renameBtn.className = "btn-head";
         renameBtn.textContent = "Renombrar";
         renameBtn.addEventListener("click", () => {
-          const next = prompt("Nuevo nombre para esta tarjeta de asignación:", card.name);
+          const next = prompt("Nuevo nombre para esta tarjeta:", card.name);
           if (!next || !next.trim()) return;
           card.name = next.trim();
           queuePushAssignments();
@@ -1502,7 +1610,7 @@
         delCardBtn.textContent = "Eliminar";
         delCardBtn.addEventListener("click", () => {
           if (assignmentsState.cards.length <= 2) {
-            setStatus("Debes conservar al menos Español y Kaqchikel.");
+            setStatus("Debes conservar al menos dos tarjetas.");
             return;
           }
           if (!requireGroupPassword(`eliminar la tarjeta "${card.name}"`)) return;
@@ -1520,88 +1628,144 @@
         const body = document.createElement("div");
         body.className = "variant-body";
 
+        const sub = document.createElement("p");
+        sub.className = "variant-sub";
+        sub.textContent = "Toca un nombre abajo para iniciar la línea y elige su color en los puntos.";
+        body.appendChild(sub);
+
+        const rowsWrap = document.createElement("div");
+        rowsWrap.className = "assign-rows";
+
         assignmentsState.lines.forEach((line, lineIdx) => {
           if (!line.texts) line.texts = {};
           const row = document.createElement("div");
           row.className = "assign-line";
 
-          const speakerInp = document.createElement("input");
-          speakerInp.type = "text";
-          speakerInp.className = "assign-speaker";
-          speakerInp.placeholder = "Nombre...";
-          speakerInp.value = line.speaker || "";
-          speakerInp.dataset.lineId = line.id;
-          speakerInp.addEventListener("input", () => {
-            line.speaker = speakerInp.value;
-            document.querySelectorAll(`.assign-speaker[data-line-id="${line.id}"]`).forEach((other) => {
-              if (other !== speakerInp) other.value = line.speaker;
-            });
-            queuePushAssignments();
-          });
+          const num = document.createElement("span");
+          num.className = "assign-num";
+          num.textContent = `${lineIdx + 1}.`;
 
           const ta = document.createElement("textarea");
           ta.className = "assign-text";
           ta.rows = 1;
-          ta.placeholder = `Escribe en ${card.name}...`;
+          ta.placeholder = `Escribe la línea en ${card.name}...`;
           ta.value = line.texts[card.key] || "";
-          ta.style.color = line.color || "#111827";
+          ta.style.color = line.color || assignmentsState.activeColor || "#111827";
           ta.dataset.lineId = line.id;
+          ta.dataset.cardKey = card.key;
+          ta.addEventListener("focus", () => {
+            activeAssignLineId = line.id;
+          });
           ta.addEventListener("input", () => {
+            activeAssignLineId = line.id;
             line.texts[card.key] = ta.value;
             autoResizeAssign(ta);
-            queuePushAssignments();
-          });
-
-          const tools = document.createElement("div");
-          tools.className = "assign-line-tools";
-
-          const colorSel = document.createElement("select");
-          colorSel.className = "assign-color";
-          colorSel.dataset.lineId = line.id;
-          colorSel.innerHTML = ASSIGN_COLORS.map((c) => `<option value="${c.hex}">${c.label}</option>`).join("");
-          colorSel.value = line.color || "#111827";
-          colorSel.addEventListener("change", () => {
-            line.color = colorSel.value;
-            document.querySelectorAll(`.assign-text[data-line-id="${line.id}"]`).forEach((el) => {
-              el.style.color = line.color;
-            });
-            document.querySelectorAll(`.assign-color[data-line-id="${line.id}"]`).forEach((el) => {
-              if (el !== colorSel) el.value = line.color;
-            });
-            queuePushAssignments();
-          });
-
-          const delLineBtn = document.createElement("button");
-          delLineBtn.type = "button";
-          delLineBtn.className = "btn-danger btn-mini";
-          delLineBtn.textContent = "Borrar";
-          delLineBtn.addEventListener("click", () => {
-            if (!requireGroupPassword(`borrar la línea ${lineIdx + 1}`)) return;
-            assignmentsState.lines = assignmentsState.lines.filter((item) => item.id !== line.id);
-            if (assignmentsState.lines.length === 0) {
-              const emptyTexts = {};
-              assignmentsState.cards.forEach((c) => { emptyTexts[c.key] = ""; });
-              assignmentsState.lines.push({ id: `line_${Date.now()}`, speaker: "", color: "#111827", texts: emptyTexts });
+            if (ensureTrailingEmptyLine()) {
+              const focusKey = card.key;
+              const focusLine = line.id;
+              const pos = ta.selectionStart;
+              renderAssignments();
+              const restored = document.querySelector(`.assign-text[data-line-id="${focusLine}"][data-card-key="${focusKey}"]`);
+              if (restored) {
+                restored.focus();
+                restored.setSelectionRange(pos, pos);
+              }
             }
             queuePushAssignments();
-            renderAssignments();
           });
 
-          tools.appendChild(colorSel);
-          tools.appendChild(delLineBtn);
-          row.appendChild(speakerInp);
+          row.appendChild(num);
           row.appendChild(ta);
-          row.appendChild(tools);
-          body.appendChild(row);
+          rowsWrap.appendChild(row);
           setTimeout(() => autoResizeAssign(ta), 0);
         });
+
+        body.appendChild(rowsWrap);
+
+        const bar = document.createElement("div");
+        bar.className = "assign-card-bar";
+
+        const speakersBox = document.createElement("div");
+        speakersBox.className = "assign-speakers-box";
+
+        const spInput = document.createElement("input");
+        spInput.type = "text";
+        spInput.className = "assign-speakers-input";
+        spInput.placeholder = "Mynor - Juan";
+        spInput.value = assignmentsState.speakers || "";
+        spInput.addEventListener("input", () => {
+          assignmentsState.speakers = spInput.value;
+          queuePushAssignments();
+        });
+        spInput.addEventListener("change", () => {
+          renderAssignments();
+        });
+        speakersBox.appendChild(spInput);
+
+        parseSpeakersList(assignmentsState.speakers).forEach((name) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "speaker-chip";
+          chip.textContent = name;
+          chip.addEventListener("click", () => {
+            const target = getTargetAssignLine();
+            if (!target) return;
+            if (!target.texts) target.texts = {};
+            const prefix = `${name}: `;
+            assignmentsState.cards.forEach((c) => {
+              const cur = String(target.texts[c.key] || "").replace(/^[^:\n]{1,30}:\s*/, "");
+              target.texts[c.key] = `${prefix}${cur}`;
+            });
+            target.color = assignmentsState.activeColor || target.color || "#111827";
+            ensureTrailingEmptyLine();
+            const nextEmpty = assignmentsState.lines[assignmentsState.lines.length - 1];
+            activeAssignLineId = nextEmpty ? nextEmpty.id : target.id;
+            queuePushAssignments();
+            renderAssignments();
+            const taFocus = document.querySelector(`.assign-text[data-line-id="${target.id}"][data-card-key="${card.key}"]`);
+            if (taFocus) {
+              taFocus.focus();
+              taFocus.setSelectionRange(taFocus.value.length, taFocus.value.length);
+            }
+          });
+          speakersBox.appendChild(chip);
+        });
+
+        const dots = document.createElement("div");
+        dots.className = "assign-dots";
+        ASSIGN_COLORS.forEach((c) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = `color-dot${(assignmentsState.activeColor || "#111827") === c.hex ? " active" : ""}`;
+          dot.style.background = c.hex;
+          dot.title = c.label;
+          dot.setAttribute("aria-label", c.label);
+          dot.addEventListener("click", () => {
+            assignmentsState.activeColor = c.hex;
+            const target = getTargetAssignLine();
+            if (target) {
+              target.color = c.hex;
+              document.querySelectorAll(`.assign-text[data-line-id="${target.id}"]`).forEach((el) => {
+                el.style.color = c.hex;
+              });
+            }
+            document.querySelectorAll(".assign-dots .color-dot").forEach((b) => {
+              b.classList.toggle("active", b.getAttribute("aria-label") === c.label);
+            });
+            queuePushAssignments();
+          });
+          dots.appendChild(dot);
+        });
+
+        bar.appendChild(speakersBox);
+        bar.appendChild(dots);
+        body.appendChild(bar);
 
         box.appendChild(head);
         box.appendChild(body);
         wrap.appendChild(box);
       });
     }
-
     const assignDialog = document.getElementById("assignments-dialog");
     document.getElementById("btn-assignments").addEventListener("click", async () => {
       renderAssignments();
@@ -1610,14 +1774,6 @@
       connectAssignmentsStream();
     });
     document.getElementById("btn-close-assignments").addEventListener("click", () => assignDialog.close());
-
-    document.getElementById("btn-assign-add-line").addEventListener("click", () => {
-      const texts = {};
-      assignmentsState.cards.forEach((c) => { texts[c.key] = ""; });
-      assignmentsState.lines.push({ id: `line_${Date.now()}`, speaker: "", color: "#111827", texts });
-      queuePushAssignments();
-      renderAssignments();
-    });
 
     document.getElementById("btn-assign-add-card").addEventListener("click", () => {
       const name = prompt("Nombre de la nueva tarjeta de asignación:");
@@ -1661,30 +1817,23 @@
       setStatus(`Se vincularon ${linked} línea(s) al glosario compartido.`);
     });
 
-        document.getElementById("btn-assign-wa").addEventListener("click", () => {
-      const blocks = assignmentsState.lines.map((line, i) => {
-        const who = (line.speaker || `Línea ${i + 1}`).trim();
-        const parts = assignmentsState.cards
-          .map((c) => `${c.name}: ${(line.texts && line.texts[c.key] ? line.texts[c.key] : "").trim()}`)
-          .filter((txt) => !txt.endsWith(": "));
-        return parts.length ? `*${who}*\n${parts.join("\n")}` : "";
+    document.getElementById("btn-assign-wa").addEventListener("click", () => {
+      const blocks = assignmentsState.cards.map((c) => {
+        const lines = assignmentsState.lines
+          .map((ln) => (ln.texts && ln.texts[c.key] ? ln.texts[c.key] : "").trim())
+          .filter(Boolean);
+        return lines.length ? `*${c.name}*\n${lines.join("\n")}` : "";
       }).filter(Boolean);
-         const message = blocks.length ? blocks.join("\n\n") : "Asignación de Kaqchikel";
+      const message = blocks.length ? blocks.join("\n\n") : "Asignación de Kaqchikel";
       const waUrl = "https://wa.me" + String.fromCharCode(47) + "?text=" + encodeURIComponent(message);
-
-   window.open(waUrl, "_blank", "noopener");
- });
-
-
+      window.open(waUrl, "_blank", "noopener");
+    });
 
     document.getElementById("btn-assign-clear").addEventListener("click", () => {
-      if (!requireGroupPassword("vaciar todas las asignaciones")) return;
-      const texts = {};
-      assignmentsState.cards.forEach((c) => { texts[c.key] = ""; });
-      assignmentsState.lines = [{ id: `line_${Date.now()}`, speaker: "", color: "#111827", texts }];
+      assignmentsState.lines = [makeEmptyAssignLine(assignmentsState.cards)];
       pushAssignments();
       renderAssignments();
-      setStatus("Asignaciones vaciadas en la nube.");
+      setStatus("Texto vaciado; las tarjetas se conservaron.");
     });
 
     const sharedDialog = document.getElementById("glossary-dialog");
@@ -1799,7 +1948,7 @@
     });
 
     document.getElementById("btn-backup").addEventListener("click", () => {
-      const payload = { ...state, personal: personalState };
+      const payload = { ...state, personal: personalState, assignments: assignmentsState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1835,6 +1984,10 @@
             personalState.entries = Array.isArray(parsed.personal.entries) ? parsed.personal.entries : [];
             savePersonalState();
           }
+          if (parsed.assignments && typeof parsed.assignments === "object") {
+            assignmentsState = normalizeAssignments(parsed.assignments);
+            saveAssignmentsLocal();
+          }
           saveSharedState();
           renderAll();
           setStatus("Backup restaurado correctamente.");
@@ -1845,13 +1998,25 @@
       reader.readAsText(file);
     });
 
-    applyScale(getSavedScale());
-    renderAll();
-    pullFromFirebase(true);
-    connectFirebaseStream();
-    pullAssignments(false);
-    connectAssignmentsStream();
-  </script>
+    window.addEventListener("online", async () => {
+      setStatus("Datos recuperados. Sincronizando cambios pendientes...");
+      await pushToFirebase(false);
+      await pullFromFirebase(false);
+      connectFirebaseStream();
+      await pushAssignments();
+      await pullAssignments(false);
+connectAssignmentsStream();
+setStatus("Cambios sincronizados en la nube.");
+});
+if ("serviceWorker" in navigator) {
+navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+applyScale(getSavedScale());
+renderAll();
+pullFromFirebase(true);
+connectFirebaseStream();
+pullAssignments(false);
+connectAssignmentsStream();
+</script>
 </body>
 </html>
-
