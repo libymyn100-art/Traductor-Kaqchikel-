@@ -1861,19 +1861,7 @@
       alert(`Se guardaron ${linked} oración(es) en el glosario.`);
     });
 
-        if (filled >= 2) {
-          state.entries.unshift(entry);
-          linked++;
-        }
-      });
-      if (linked === 0) {
-        setStatus("Escribe al menos dos tarjetas en una misma línea para vincular.");
-        return;
-      }
-      saveSharedState();
-      syncBoxesDom();
-      setStatus(`Se vincularon ${linked} línea(s) al glosario compartido.`);
-    });
+        
 
     document.getElementById("btn-assign-wa").addEventListener("click", () => {
       const blocks = assignmentsState.cards.map((c) => {
