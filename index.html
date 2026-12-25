@@ -1669,10 +1669,11 @@
           .filter((txt) => !txt.endsWith(": "));
         return parts.length ? `*${who}*\n${parts.join("\n")}` : "";
       }).filter(Boolean);
-      const message = blocks.length ? blocks.join("\n\n") : "Asignación de Kaqchikel";
-      const waUrl = "https://wa.me" + "?text=" + encodeURIComponent(message);
-      window.open(waUrl, "_blank", "noopener");
-    });
+         const message = blocks.length ? blocks.join("\n\n") : "Asignación de Kaqchikel";
+   const waUrl = "https://wa.me" + "?text=" + encodeURIComponent(message);
+   window.open(waUrl, "_blank", "noopener");
+ });
+
 
 
     document.getElementById("btn-assign-clear").addEventListener("click", () => {
