@@ -1638,47 +1638,6 @@
         body.className = "variant-body";
 
         const sub = document.createElement("p");
-        sub.className = "variant-sub";
-        sub.textContent = "Toca un nombre abajo para iniciar la línea y elige su color en los puntos.";
-        body.appendChild(sub);
-
-        const rowsWrap = document.createElement("div");
-        rowsWrap.className = "assign-rows";
-
-        assignmentsState.lines.forEach((line, lineIdx) => {
-          if (!line.texts) line.texts = {};
-          const row = document.createElement("div");
-          row.className = "assign-line";
-
-          const num = document.createElement("span");
-          num.className = "assign-num";
-          num.textContent = `${lineIdx + 1}.`;
-
-          const ta = document.createElement("textarea");
-          ta.className = "assign-text";
-          ta.rows = 1;
-          ta.placeholder = `Escribe la línea en ${card.name}...`;
-          ta.value = line.texts[card.key] || "";
-          ta.style.color = line.color || assignmentsState.activeColor || "#111827";
-          ta.dataset.lineId = line.id;
-          ta.dataset.cardKey = card.key;
-          ta.addEventListener("focus", () => {
-            activeAssignLineId = line.id;
-          });
-                    ta.addEventListener("input", () => {
-            activeAssignLineId = line.id;
-            line.texts[card.key] = ta.value;
-            autoResizeAssign(ta);
-            if (ensureTrailingEmptyLine()) {
-              const newLine = assignmentsState.lines[assignmentsState.lines.length - 1];
-              const newNum = assignmentsState.lines.length;
-              document.querySelectorAll("#assignments-cards .assign-rows").forEach((listEl, cIdx) => {
-                const c = assignmentsState.cards[cIdx];
-                if (!c) return;
-                const rowEl = document.createElement("div");
-                rowEl.className = "assign-line";
-                const numEl = document.createElement("span");
-                numEl.className = "assign-num";
 
     function renderAssignments() {
       ensureTrailingEmptyLine();
