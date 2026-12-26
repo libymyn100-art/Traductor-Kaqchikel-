@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "kaqchikel-offline-";
-const CACHE_NAME = "kaqchikel-offline-v4";
+const CACHE_NAME = "kaqchikel-offline-v5";
 
 self.addEventListener("install", (event) => {
   const scope = self.registration.scope;
