@@ -1728,6 +1728,165 @@
         parseSpeakersList(assignmentsState.speakers).forEach((name) => {
           const chip = document.createElement("button");
           chip.type = "button";
+    function renderAssignments() {
+      ensureTrailingEmptyLine();
+      const wrap = document.getElementById("assignments-cards");
+      if (!wrap) return;
+
+      if (!wrap.dataset.liveBound) {
+        wrap.dataset.liveBound = "1";
+        wrap.addEventListener("focusin", (ev) => {
+          const el = ev.target;
+          if (el.classList && el.classList.contains("assign-text")) {
+            activeAssignLineId = el.dataset.lineId;
+          }
+        });
+        wrap.addEventListener("input", (ev) => {
+          const el = ev.target;
+          if (!el.classList || !el.classList.contains("assign-text")) return;
+          const ln = assignmentsState.lines.find((l) => l.id === el.dataset.lineId);
+          if (!ln) return;
+          if (!ln.texts) ln.texts = {};
+          activeAssignLineId = ln.id;
+          ln.texts[el.dataset.cardKey] = el.value;
+          autoResizeAssign(el);
+          if (ensureTrailingEmptyLine()) {
+            const newLine = assignmentsState.lines[assignmentsState.lines.length - 1];
+            const newNum = assignmentsState.lines.length;
+            wrap.querySelectorAll(".assign-rows").forEach((listEl, cIdx) => {
+              const c = assignmentsState.cards[cIdx];
+              if (!c) return;
+              const rowEl = document.createElement("div");
+              rowEl.className = "assign-line";
+              const numEl = document.createElement("span");
+              numEl.className = "assign-num";
+              numEl.textContent = `${newNum}.`;
+              const nextTa = document.createElement("textarea");
+              nextTa.className = "assign-text";
+              nextTa.rows = 1;
+              nextTa.placeholder = `Escribe la línea en ${c.name}...`;
+              nextTa.value = "";
+              nextTa.style.color = newLine.color || assignmentsState.activeColor || "#111827";
+              nextTa.dataset.lineId = newLine.id;
+              nextTa.dataset.cardKey = c.key;
+              rowEl.appendChild(numEl);
+              rowEl.appendChild(nextTa);
+              listEl.appendChild(rowEl);
+            });
+          }
+          queuePushAssignments();
+        });
+      }
+
+      wrap.innerHTML = "";
+
+      assignmentsState.cards.forEach((card, cardIdx) => {
+        const box = document.createElement("div");
+        box.className = "variant-card";
+
+        const head = document.createElement("div");
+        head.className = "variant-header";
+        head.style.background = card.head || PALETTE[cardIdx % PALETTE.length].head;
+
+        const title = document.createElement("span");
+        title.textContent = `${cardIdx + 1} · ${card.name.toUpperCase()}`;
+
+        const headBtns = document.createElement("div");
+        headBtns.className = "header-btns";
+
+        const renameBtn = document.createElement("button");
+        renameBtn.type = "button";
+        renameBtn.className = "btn-head";
+        renameBtn.textContent = "Renombrar";
+        renameBtn.addEventListener("click", () => {
+          const next = prompt("Nuevo nombre para esta tarjeta:", card.name);
+          if (!next || !next.trim()) return;
+          card.name = next.trim();
+          queuePushAssignments();
+          renderAssignments();
+        });
+
+        const delCardBtn = document.createElement("button");
+        delCardBtn.type = "button";
+        delCardBtn.className = "btn-head";
+        delCardBtn.textContent = "Eliminar";
+        delCardBtn.addEventListener("click", () => {
+          if (assignmentsState.cards.length <= 2) {
+            setStatus("Debes conservar al menos dos tarjetas.");
+            return;
+          }
+          if (!requireGroupPassword(`eliminar la tarjeta "${card.name}"`)) return;
+          assignmentsState.cards = assignmentsState.cards.filter((c) => c.key !== card.key);
+          assignmentsState.lines.forEach((ln) => { if (ln.texts) delete ln.texts[card.key]; });
+          queuePushAssignments();
+          renderAssignments();
+        });
+
+        headBtns.appendChild(renameBtn);
+        headBtns.appendChild(delCardBtn);
+        head.appendChild(title);
+        head.appendChild(headBtns);
+
+        const body = document.createElement("div");
+        body.className = "variant-body";
+
+        const sub = document.createElement("p");
+        sub.className = "variant-sub";
+        sub.textContent = "Toca un nombre abajo para iniciar la línea y elige su color en los puntos.";
+        body.appendChild(sub);
+
+        const rowsWrap = document.createElement("div");
+        rowsWrap.className = "assign-rows";
+
+        assignmentsState.lines.forEach((line, lineIdx) => {
+          if (!line.texts) line.texts = {};
+          const row = document.createElement("div");
+          row.className = "assign-line";
+
+          const num = document.createElement("span");
+          num.className = "assign-num";
+          num.textContent = `${lineIdx + 1}.`;
+
+          const ta = document.createElement("textarea");
+          ta.className = "assign-text";
+          ta.rows = 1;
+          ta.placeholder = `Escribe la línea en ${card.name}...`;
+          ta.value = line.texts[card.key] || "";
+          ta.style.color = line.color || assignmentsState.activeColor || "#111827";
+          ta.dataset.lineId = line.id;
+          ta.dataset.cardKey = card.key;
+
+          row.appendChild(num);
+          row.appendChild(ta);
+          rowsWrap.appendChild(row);
+          setTimeout(() => autoResizeAssign(ta), 0);
+        });
+
+        body.appendChild(rowsWrap);
+
+        const bar = document.createElement("div");
+        bar.className = "assign-card-bar";
+
+        const speakersBox = document.createElement("div");
+        speakersBox.className = "assign-speakers-box";
+
+        const spInput = document.createElement("input");
+        spInput.type = "text";
+        spInput.className = "assign-speakers-input";
+        spInput.placeholder = "Mynor - Juan";
+        spInput.value = assignmentsState.speakers || "";
+        spInput.addEventListener("input", () => {
+          assignmentsState.speakers = spInput.value;
+          queuePushAssignments();
+        });
+        spInput.addEventListener("change", () => {
+          renderAssignments();
+        });
+        speakersBox.appendChild(spInput);
+
+        parseSpeakersList(assignmentsState.speakers).forEach((name) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
           chip.className = "speaker-chip";
           chip.textContent = name;
           chip.addEventListener("click", () => {
@@ -1789,6 +1948,7 @@
         wrap.appendChild(box);
       });
     }
+
     const assignDialog = document.getElementById("assignments-dialog");
     document.getElementById("btn-assignments").addEventListener("click", async () => {
       renderAssignments();
