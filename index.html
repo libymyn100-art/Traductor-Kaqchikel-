@@ -1489,7 +1489,20 @@
       return base.replace(/\.json$/, "_asignaciones.json");
     }
 
+        function isTypingInAssignments() {
+      const el = document.activeElement;
+      const dialog = document.getElementById("assignments-dialog");
+      return Boolean(
+        dialog &&
+        dialog.open &&
+        el &&
+        dialog.contains(el) &&
+        (el.tagName === "TEXTAREA" || el.tagName === "INPUT")
+      );
+    }
+
     async function pullAssignments(showMsg) {
+      if (isTypingInAssignments() || assignPushTimer) return;
       const ep = getAssignmentsEndpoint();
       if (!ep) {
         if (showMsg) setStatus("Modo local activo. Configura Firebase para sincronizar Asignaciones.");
@@ -1499,7 +1512,11 @@
         const res = await fetch(ep);
         if (!res.ok) return;
         const remote = await res.json();
-        if (remote && (remote.updatedAt || 0) >= (assignmentsState.updatedAt || 0)) {
+        if (
+          remote &&
+          (remote.updatedAt || 0) > (assignmentsState.updatedAt || 0) &&
+          !isTypingInAssignments()
+        ) {
           assignmentsState = normalizeAssignments(remote);
           saveAssignmentsLocal();
           if (document.getElementById("assignments-dialog").open) renderAssignments();
@@ -1509,7 +1526,8 @@
     }
 
     async function pushAssignments() {
-      assignmentsState.updatedAt = Date.now();
+      const sentAt = assignmentsState.updatedAt || Date.now();
+      assignmentsState.updatedAt = sentAt;
       saveAssignmentsLocal();
       const ep = getAssignmentsEndpoint();
       if (!ep) return;
@@ -1526,7 +1544,10 @@
       assignmentsState.updatedAt = Date.now();
       saveAssignmentsLocal();
       clearTimeout(assignPushTimer);
-      assignPushTimer = setTimeout(() => { pushAssignments(); }, 450);
+      assignPushTimer = setTimeout(() => {
+        assignPushTimer = null;
+        pushAssignments();
+      }, 1500);
     }
 
     function connectAssignmentsStream() {
@@ -1539,9 +1560,12 @@
       try {
         assignStream = new EventSource(ep);
         const onEv = (ev) => {
+          if (isTypingInAssignments() || assignPushTimer) return;
           try {
             const payload = JSON.parse(ev.data);
             if (payload && payload.path === "/" && payload.data) {
+              const incomingAt = payload.data.updatedAt || 0;
+              if (incomingAt <= (assignmentsState.updatedAt || 0)) return;
               assignmentsState = normalizeAssignments(payload.data);
               saveAssignmentsLocal();
               if (document.getElementById("assignments-dialog").open) renderAssignments();
@@ -1554,6 +1578,8 @@
         assignStream.addEventListener("patch", onEv);
       } catch (_) {}
     }
+
+
     function autoResizeAssign(el) {
       el.style.height = "auto";
       el.style.height = `${Math.max(28, el.scrollHeight)}px`;
