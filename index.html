@@ -1679,55 +1679,7 @@
                 rowEl.className = "assign-line";
                 const numEl = document.createElement("span");
                 numEl.className = "assign-num";
-                numEl.textContent = `${newNum}.`;
-                const nextTa = document.createElement("textarea");
-                nextTa.className = "assign-text";
-                nextTa.rows = 1;
-                nextTa.placeholder = `Escribe la línea en ${c.name}...`;
-                nextTa.value = "";
-                nextTa.style.color = newLine.color || assignmentsState.activeColor || "#111827";
-                nextTa.dataset.lineId = newLine.id;
-                nextTa.dataset.cardKey = c.key;
-                rowEl.appendChild(numEl);
-                rowEl.appendChild(nextTa);
-                listEl.appendChild(rowEl);
-              });
-            }
-            queuePushAssignments();
-          });
 
-
-          row.appendChild(num);
-          row.appendChild(ta);
-          rowsWrap.appendChild(row);
-          setTimeout(() => autoResizeAssign(ta), 0);
-        });
-
-        body.appendChild(rowsWrap);
-
-        const bar = document.createElement("div");
-        bar.className = "assign-card-bar";
-
-        const speakersBox = document.createElement("div");
-        speakersBox.className = "assign-speakers-box";
-
-        const spInput = document.createElement("input");
-        spInput.type = "text";
-        spInput.className = "assign-speakers-input";
-        spInput.placeholder = "Mynor - Juan";
-        spInput.value = assignmentsState.speakers || "";
-        spInput.addEventListener("input", () => {
-          assignmentsState.speakers = spInput.value;
-          queuePushAssignments();
-        });
-        spInput.addEventListener("change", () => {
-          renderAssignments();
-        });
-        speakersBox.appendChild(spInput);
-
-        parseSpeakersList(assignmentsState.speakers).forEach((name) => {
-          const chip = document.createElement("button");
-          chip.type = "button";
     function renderAssignments() {
       ensureTrailingEmptyLine();
       const wrap = document.getElementById("assignments-cards");
