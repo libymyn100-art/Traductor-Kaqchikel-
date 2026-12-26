@@ -1581,64 +1581,7 @@
       return assignmentsState.lines[assignmentsState.lines.length - 1];
     }
 
-    function renderAssignments() {
-      ensureTrailingEmptyLine();
-      const wrap = document.getElementById("assignments-cards");
-      if (!wrap) return;
-      wrap.innerHTML = "";
-
-      assignmentsState.cards.forEach((card, cardIdx) => {
-        const box = document.createElement("div");
-        box.className = "variant-card";
-
-        const head = document.createElement("div");
-        head.className = "variant-header";
-        head.style.background = card.head || PALETTE[cardIdx % PALETTE.length].head;
-
-        const title = document.createElement("span");
-        title.textContent = `${cardIdx + 1} · ${card.name.toUpperCase()}`;
-
-        const headBtns = document.createElement("div");
-        headBtns.className = "header-btns";
-
-        const renameBtn = document.createElement("button");
-        renameBtn.type = "button";
-        renameBtn.className = "btn-head";
-        renameBtn.textContent = "Renombrar";
-        renameBtn.addEventListener("click", () => {
-          const next = prompt("Nuevo nombre para esta tarjeta:", card.name);
-          if (!next || !next.trim()) return;
-          card.name = next.trim();
-          queuePushAssignments();
-          renderAssignments();
-        });
-
-        const delCardBtn = document.createElement("button");
-        delCardBtn.type = "button";
-        delCardBtn.className = "btn-head";
-        delCardBtn.textContent = "Eliminar";
-        delCardBtn.addEventListener("click", () => {
-          if (assignmentsState.cards.length <= 2) {
-            setStatus("Debes conservar al menos dos tarjetas.");
-            return;
-          }
-          if (!requireGroupPassword(`eliminar la tarjeta "${card.name}"`)) return;
-          assignmentsState.cards = assignmentsState.cards.filter((c) => c.key !== card.key);
-          assignmentsState.lines.forEach((ln) => { if (ln.texts) delete ln.texts[card.key]; });
-          queuePushAssignments();
-          renderAssignments();
-        });
-
-        headBtns.appendChild(renameBtn);
-        headBtns.appendChild(delCardBtn);
-        head.appendChild(title);
-        head.appendChild(headBtns);
-
-        const body = document.createElement("div");
-        body.className = "variant-body";
-
-        const sub = document.createElement("p");
-
+  
     function renderAssignments() {
       ensureTrailingEmptyLine();
       const wrap = document.getElementById("assignments-cards");
