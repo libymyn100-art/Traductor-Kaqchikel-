@@ -1110,32 +1110,60 @@
         autoResizeBox(ta, hl);
       });
     }
-    function syncBoxesDom() {
-      const activeRow = state.rows[0] || {};
-      for (const lang of allLangs()) {
-        const val = activeRow[lang.key] || "";
-        const ta = document.querySelector(`.row-input[data-lang="${lang.key}"]`);
-        const hl = document.querySelector(`.row-highlight[data-lang="${lang.key}"]`);
-        if (ta && ta.value !== val) ta.value = val;
-        if (hl) hl.innerHTML = buildHighlightedHtml(val, lang.key, lang.hl);
-        if (ta && hl) autoResizeBox(ta, hl);
-      }
+    const manualBoxes = {};
+
+function findGlossaryMatch(text, srcKey, dstKey) {
+  const translated = translateTextByGlossary(
+    text,
+    srcKey,
+    dstKey
+  );
+  if (normalize(translated) === normalize(text)) {
+    return "";
+  }
+  return translated;
+}
+
+function syncBoxesDom() {
+  const activeRow = state.rows[0] || {};
+  for (const lang of allLangs()) {
+    const val = activeRow[lang.key] || "";
+    const sel = '.row-input[data-lang="' + lang.key + '"]';
+    const hlSel = '.row-highlight[data-lang="' + lang.key + '"]';
+    const ta = document.querySelector(sel);
+    const hl = document.querySelector(hlSel);
+    if (ta && ta.value !== val) ta.value = val;
+    if (hl) {
+      hl.innerHTML = buildHighlightedHtml(
+        val,
+        lang.key,
+        lang.hl
+      );
     }
+    if (ta && hl) autoResizeBox(ta, hl);
+  }
+}
 
-    function handleBoxInput(langKey, value) {
-      state.rows[0][langKey] = value;
-      const hasText = Boolean(normalize(value));
+function handleBoxInput(langKey, value) {
+  state.rows[0][langKey] = value;
+  const hasText = Boolean(normalize(value));
+  manualBoxes[langKey] = hasText;
 
-      for (const other of allLangs()) {
-        if (other.key === langKey) continue;
-        state.rows[0][other.key] = hasText
-          ? translateTextByGlossary(value, langKey, other.key)
-          : "";
-      }
+  for (const other of allLangs()) {
+    if (other.key === langKey) continue;
+    if (manualBoxes[other.key]) continue;
+    state.rows[0][other.key] = hasText
+      ? findGlossaryMatch(value, langKey, other.key)
+      : "";
+  }
 
-      syncBoxesDom();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+  syncBoxesDom();
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(state)
+  );
+}
+
 
     function renderAll() {
       renderVariants();
@@ -1217,15 +1245,26 @@
       }
     });
 
-    document.getElementById("btn-clear-boxes").addEventListener("click", () => {
-      state.rows = [{}];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      syncBoxesDom();
-      const firstKey = allLangs()[0]?.key;
-      const firstInput = firstKey ? document.querySelector(`.row-input[data-lang="${firstKey}"]`) : null;
-      if (firstInput) firstInput.focus();
-      setStatus("Cuadros limpios. Ya puedes escribir de nuevo.");
-    });
+ const clearBtn = document.getElementById("btn-clear-boxes");
+clearBtn.addEventListener("click", () => {
+  Object.keys(manualBoxes).forEach((k) => {
+    delete manualBoxes[k];
+  });
+  state.rows = [{}];
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(state)
+  );
+  syncBoxesDom();
+  const firstKey = allLangs()[0]?.key;
+  const firstSel = '.row-input[data-lang="' + firstKey + '"]';
+  const firstInput = firstKey
+    ? document.querySelector(firstSel)
+    : null;
+  if (firstInput) firstInput.focus();
+  setStatus("Cuadros limpios. Ya puedes escribir de nuevo.");
+});
+
     function renderGlossaryTable(cfg) {
       const q = normalize(cfg.searchEl.value);
       cfg.theadEl.innerHTML = `<tr><th>Tipo</th>${cfg.cols.map((l) => `<th style="background:${l.head};color:#fff;">${escapeHtml(l.name)}</th>`).join("")}<th>Acciones</th></tr>`;
