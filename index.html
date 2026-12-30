@@ -1580,6 +1580,19 @@ function renderTranslatorSuggestions(langKey, value) {
           state.rows[0][l.key] = v;
           if (v) manualBoxes[l.key] = true;
         }
+        for (const l of allLangs()) {
+  if (!state.rows[0][l.key]) {
+    const srcKey = allLangs().find((x) => state.rows[0][x.key])?.key;
+    if (srcKey) {
+      const tr = findGlossaryMatch(state.rows[0][srcKey], srcKey, l.key);
+      if (tr) {
+        state.rows[0][l.key] = tr;
+        manualBoxes[l.key] = true;
+      }
+    }
+  }
+}
+
         syncBoxesDom();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } else {
@@ -2642,18 +2655,79 @@ function asUpdateSuggestion(wrap, cardIdx, lineIdx, value) {
       return true;
     }
 
-    document.getElementById("as-link-btn").onclick = () => {
-      const ws = asGetWorkspace();
-      ws.linkedLines[asLineIdx] = true;
-      const sent = asSyncLineToSharedGlossary(asLineIdx);
-      asSaveState();
-      asUpdateHighlights();
-      asToast(
-        sent
-          ? `Línea ${asLineIdx + 1} vinculada y guardada en el glosario`
-          : `Línea ${asLineIdx + 1} vinculada entre tarjetas`
-      );
-    };
+    document.getElementById("btn-link").addEventListener("click", () => {
+  const selectedType = document.querySelector('input[name="entryType"]:checked').value;
+  const now = Date.now();
+  const sharedVals = {};
+  const personalVals = {};
+  let sharedFilled = 0;
+  let personalFilled = 0;
+
+  for (const l of state.langs) {
+    const v = (state.rows[0][l.key] || "").trim();
+    sharedVals[l.key] = v;
+    if (v) sharedFilled++;
+  }
+
+  for (const l of personalState.langs) {
+    const v = (state.rows[0][l.key] || "").trim();
+    personalVals[l.key] = v;
+    if (v) personalFilled++;
+  }
+
+  if (sharedFilled + personalFilled < 2) {
+    setStatus("Escribe texto en al menos dos idiomas para poder vincular.");
+    return;
+  }
+
+  const allValues = [...Object.values(sharedVals), ...Object.values(personalVals)].filter(Boolean);
+  const type = allValues.some((v) => v.includes(" ") || v.includes(",")) ? "oracion" : selectedType;
+
+  let savedShared = false;
+  let savedPersonal = false;
+
+  if (sharedFilled >= 2) {
+    const existing = state.entries.find((e) =>
+      state.langs.some((l) => sharedVals[l.key] && normalize(e[l.key]) === normalize(sharedVals[l.key]))
+    );
+    if (existing) {
+      Object.entries(sharedVals).forEach(([k, v]) => { if (v) existing[k] = v; });
+      existing.type = type;
+      existing.updatedAt = now;
+    } else {
+      state.entries.unshift({ id: now, updatedAt: now, type, ...sharedVals });
+    }
+    saveSharedState();
+    savedShared = true;
+  }
+
+  if (personalFilled >= 1) {
+    const mergedPersonal = { ...sharedVals, ...personalVals };
+    const cols = allLangs();
+    const existingP = personalState.entries.find((e) =>
+      cols.some((l) => mergedPersonal[l.key] && normalize(e[l.key]) === normalize(mergedPersonal[l.key]))
+    );
+    if (existingP) {
+      Object.entries(mergedPersonal).forEach(([k, v]) => { if (v) existingP[k] = v; });
+      existingP.type = type;
+      existingP.updatedAt = now;
+    } else {
+      personalState.entries.unshift({ id: now + 1, updatedAt: now, type, ...mergedPersonal });
+    }
+    savePersonalState();
+    savedPersonal = true;
+  }
+
+  syncBoxesDom();
+  if (savedShared && savedPersonal) {
+    setStatus("Grupo actualizado en Firebase y vínculo personal guardado en este dispositivo.");
+  } else if (savedPersonal) {
+    setStatus("Guardado en tu glosario personal vinculado con los demás idiomas.");
+  } else {
+    setStatus("Vinculado y guardado en el glosario compartido.");
+  }
+});
+
 
     document.getElementById("as-clear-boxes-btn").onclick = () => {
       if (!confirm("¿Limpiar todas las casillas de texto actuales?")) return;
