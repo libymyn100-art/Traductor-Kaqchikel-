@@ -1,4 +1,4 @@
-const CACHE_NAME = "kaqchikel-traductor-v3";
+const CACHE_NAME = "kaqchikel-traductor-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icono.png"];
 
 self.addEventListener("install", (event) => {
