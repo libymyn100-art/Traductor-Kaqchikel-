@@ -190,6 +190,20 @@
       font-weight: 600;
       text-align: left;
     }
+    .pred-hl {
+  background: #fde047;
+  color: #111827;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.as-suggestions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: calc(4px * var(--as-scale)) 0 0 calc(28px * var(--as-scale));
+}
+
     .row-box {
       display: grid;
       border: 1px solid #e2e8f0;
@@ -1496,40 +1510,87 @@
       return translated;
     }
 
-    function renderTranslatorSuggestions(langKey, value) {
-      const box = document.querySelector(`.tr-suggestions[data-lang="${langKey}"]`);
-      if (!box) return;
-      box.innerHTML = "";
-      const typed = normalize(value);
-      if (typed.length < 2) return;
+    function normSearch(text) {
+  return normalize(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
 
-      const seen = new Set();
-      const matches = [];
-      for (const entry of allEntries()) {
-        if (entry.type !== "oracion") continue;
-        const candidate = String(entry[langKey] || "").trim();
-        const cNorm = normalize(candidate);
-        if (!candidate || cNorm === typed || seen.has(cNorm)) continue;
-        if (cNorm.includes(typed)) {
-          seen.add(cNorm);
-          matches.push(candidate);
-          if (matches.length >= 3) break;
-        }
-      }
+function searchTokens(text) {
+  return normSearch(text).replace(/[^\p{L}\p{N}'’]+/gu, " ").trim().split(/\s+/).filter(Boolean);
+}
 
-      matches.forEach((sentence) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "tr-suggestion-chip";
-        chip.textContent = sentence;
-        chip.onmousedown = (ev) => {
-          ev.preventDefault();
-          handleBoxInput(langKey, sentence);
-          box.innerHTML = "";
-        };
-        box.appendChild(chip);
-      });
+function highlightPredictionHtml(candidate, tokens) {
+  if (!tokens.length) return escapeHtml(candidate);
+  return String(candidate).split(/(\s+)/).map((part) => {
+    const clean = normSearch(part).replace(/^[^\p{L}\p{N}'’]+|[^\p{L}\p{N}'’]+$/gu, "");
+    if (clean && tokens.some((t) => clean.startsWith(t) || clean.includes(t))) {
+      return `<span class="pred-hl">${escapeHtml(part)}</span>`;
     }
+    return escapeHtml(part);
+  }).join("");
+}
+
+function collectPredictions(queryText, langKey, extraCandidates = []) {
+  const tokens = searchTokens(queryText);
+  if (!tokens.length) return [];
+  const typedNorm = normSearch(queryText);
+  const seen = new Set();
+  const pool = [];
+
+  for (const entry of allEntries()) {
+    const raw = String(entry[langKey] || "").trim();
+    if (raw) pool.push({ text: raw, entry, isSentence: entry.type === "oracion" || raw.includes(" ") });
+  }
+  for (const ex of extraCandidates) {
+    const raw = String(ex || "").trim();
+    if (raw) pool.push({ text: raw, entry: null, isSentence: raw.includes(" ") });
+  }
+
+  const scored = [];
+  for (const item of pool) {
+    const cNorm = normSearch(item.text);
+    if (!cNorm || cNorm === typedNorm || seen.has(cNorm)) continue;
+    const cWords = searchTokens(item.text);
+    const matchesAll = tokens.every((t) => cWords.some((w) => w.startsWith(t) || w.includes(t)) || cNorm.includes(t));
+    if (matchesAll) {
+      seen.add(cNorm);
+      scored.push({ ...item, score: (cNorm.startsWith(tokens[0]) ? 2 : 0) + (item.isSentence ? 1 : 0) });
+    }
+  }
+  return scored.sort((a, b) => b.score - a.score || a.text.length - b.text.length).slice(0, 4);
+}
+
+function renderTranslatorSuggestions(langKey, value) {
+  const box = document.querySelector(`.tr-suggestions[data-lang="${langKey}"]`);
+  if (!box) return;
+  box.innerHTML = "";
+  const tokens = searchTokens(value);
+  if (!tokens.length) return;
+
+  collectPredictions(value, langKey).forEach((item) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "tr-suggestion-chip";
+    chip.innerHTML = highlightPredictionHtml(item.text, tokens);
+    chip.onmousedown = (ev) => {
+      ev.preventDefault();
+      if (item.entry) {
+        Object.keys(manualBoxes).forEach((k) => { delete manualBoxes[k]; });
+        for (const l of allLangs()) {
+          const v = String(item.entry[l.key] || "").trim();
+          state.rows[0][l.key] = v;
+          if (v) manualBoxes[l.key] = true;
+        }
+        syncBoxesDom();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } else {
+        handleBoxInput(langKey, item.text);
+      }
+      box.innerHTML = "";
+    };
+    box.appendChild(chip);
+  });
+}
+
 
     function syncBoxesDom() {
       const activeRow = state.rows[0] || {};
@@ -2073,19 +2134,47 @@
       window._asToastTimer = setTimeout(() => el.classList.remove("show"), 1900);
     }
 
-    function asGetCategory() {
-      return asState.categories.find((c) => c.id === asState.activeCategoryId) || asState.categories[0];
-    }
+    function asNormalizeWorkspace(ws) {
+  const base = asMakeDraft();
+  if (!ws || typeof ws !== "object") return base;
+  if (!Array.isArray(ws.speakers) || ws.speakers.length < 2) ws.speakers = ["Juan", "Pedro"];
+  if (typeof ws.nextSpeakerIdx !== "number" || !Number.isFinite(ws.nextSpeakerIdx)) ws.nextSpeakerIdx = 0;
+  if (!ws.lineColors || typeof ws.lineColors !== "object") ws.lineColors = {};
+  if (!ws.linkedLines || typeof ws.linkedLines !== "object") ws.linkedLines = { 0: true };
+  if (!Array.isArray(ws.cards) || ws.cards.length === 0) ws.cards = base.cards;
+  ws.cards.forEach((c, i) => {
+    if (!c.id) c.id = "card-" + i;
+    if (!c.title) c.title = "IDIOMA " + (i + 1);
+    if (!c.banner) c.banner = AS_CARD_COLORS[i % AS_CARD_COLORS.length];
+    if (!Array.isArray(c.lines)) c.lines = [""];
+  });
+  return ws;
+}
 
-    function asGetWorkspace() {
-      const cat = asGetCategory();
-      if (asState.activePresentationId) {
-        const found = cat.presentations.find((p) => p.id === asState.activePresentationId);
-        if (found) return found.data;
-      }
-      if (!cat.draft) cat.draft = asMakeDraft();
-      return cat.draft;
+function asGetCategory() {
+  let cat = asState.categories.find((c) => c.id === asState.activeCategoryId);
+  if (!cat) {
+    cat = asState.categories[0];
+    asState.activeCategoryId = cat.id;
+  }
+  if (!Array.isArray(cat.presentations)) cat.presentations = [];
+  return cat;
+}
+
+function asGetWorkspace() {
+  const cat = asGetCategory();
+  if (asState.activePresentationId) {
+    const found = cat.presentations.find((p) => p.id === asState.activePresentationId);
+    if (found) {
+      found.data = asNormalizeWorkspace(found.data);
+      return found.data;
     }
+    asState.activePresentationId = null;
+  }
+  cat.draft = asNormalizeWorkspace(cat.draft);
+  return cat.draft;
+}
+
 
     function getAssignFirebaseJson() {
       const base = getFirebaseEndpoint();
@@ -2202,66 +2291,76 @@
     }
 
     function asRenderCategoryDropdown() {
-      const dd = document.getElementById("as-cat-dropdown");
-      dd.innerHTML = "";
-      const activeCat = asGetCategory();
+  const activeCat = asGetCategory();
+  const trigger = document.getElementById("as-cat-trigger");
+  const dd = document.getElementById("as-cat-dropdown");
+  const activePres = asState.activePresentationId
+    ? activeCat.presentations.find((p) => p.id === asState.activePresentationId)
+    : null;
+  trigger.textContent = (activePres ? `${activeCat.name} · ${activePres.name}` : activeCat.name) + " ▾";
+  dd.innerHTML = "";
 
-      asState.categories.forEach((cat) => {
-        const isCurrent = cat.id === activeCat.id;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "as-cat-item" + (isCurrent ? " active" : "");
-        btn.textContent = (isCurrent ? "✓ " : "") + cat.name;
-        btn.onclick = () => {
-          asState.activeCategoryId = cat.id;
-          asState.activePresentationId = null;
+  asState.categories.forEach((cat) => {
+    const isCurrent = cat.id === activeCat.id;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "as-cat-item" + (isCurrent ? " active" : "");
+    btn.textContent = (isCurrent ? "✓ " : "") + cat.name;
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      asState.activeCategoryId = cat.id;
+      asState.activePresentationId = null;
+      asCardIdx = 0;
+      asLineIdx = 0;
+      dd.classList.remove("open");
+      asSaveState();
+      asRenderAll();
+    };
+    dd.appendChild(btn);
+
+    if (isCurrent && cat.presentations.length > 0) {
+      const sub = document.createElement("div");
+      sub.className = "as-pres-sublist";
+      cat.presentations.forEach((p) => {
+        const pb = document.createElement("button");
+        pb.type = "button";
+        pb.className = "as-pres-item" + (asState.activePresentationId === p.id ? " active" : "");
+        pb.textContent = "• " + p.name;
+        pb.onclick = (ev) => {
+          ev.stopPropagation();
+          asState.activePresentationId = p.id;
           asCardIdx = 0;
           asLineIdx = 0;
+          dd.classList.remove("open");
           asSaveState();
           asRenderAll();
         };
-        dd.appendChild(btn);
-
-        if (isCurrent && cat.presentations.length > 0) {
-          const sub = document.createElement("div");
-          sub.className = "as-pres-sublist";
-          cat.presentations.forEach((p) => {
-            const pb = document.createElement("button");
-            pb.type = "button";
-            pb.className = "as-pres-item" + (asState.activePresentationId === p.id ? " active" : "");
-            pb.textContent = "• " + p.name;
-            pb.onclick = () => {
-              asState.activePresentationId = p.id;
-              asCardIdx = 0;
-              asLineIdx = 0;
-              dd.classList.remove("open");
-              asSaveState();
-              asRenderAll();
-            };
-            sub.appendChild(pb);
-          });
-          dd.appendChild(sub);
-        }
+        sub.appendChild(pb);
       });
-
-      const div = document.createElement("div");
-      div.className = "as-menu-divider";
-      dd.appendChild(div);
-
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "as-cat-item";
-      editBtn.textContent = "Editar categorías";
-      editBtn.onclick = () => {
-        dd.classList.remove("open");
-        const nuevo = prompt("Nuevo nombre para la categoría actual:", activeCat.name);
-        if (!nuevo || !nuevo.trim()) return;
-        activeCat.name = nuevo.trim();
-        asSaveState();
-        asRenderCategoryDropdown();
-      };
-      dd.appendChild(editBtn);
+      dd.appendChild(sub);
     }
+  });
+
+  const div = document.createElement("div");
+  div.className = "as-menu-divider";
+  dd.appendChild(div);
+
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "as-cat-item";
+  editBtn.textContent = "Editar categorías";
+  editBtn.onclick = (e) => {
+    e.stopPropagation();
+    dd.classList.remove("open");
+    const nuevo = prompt("Nuevo nombre para la categoría actual:", activeCat.name);
+    if (!nuevo || !nuevo.trim()) return;
+    activeCat.name = nuevo.trim();
+    asSaveState();
+    asRenderCategoryDropdown();
+  };
+  dd.appendChild(editBtn);
+}
+
 
     document.getElementById("as-cat-trigger").onclick = (e) => {
       e.stopPropagation();
@@ -2398,48 +2497,81 @@
       }
     }
 
-    function asFindPrediction(cardIdx, lineIdx, currentText) {
-      const typed = String(currentText || "").trim();
-      if (typed.length < 2) return "";
-      const lower = typed.toLowerCase();
+    function asMatchLangKey(card) {
+  const cNorm = normSearch(card.title);
+  const found = allLangs().find(
+    (l) => normSearch(l.name) === cNorm || normSearch(l.name).includes(cNorm) || cNorm.includes(normSearch(l.name))
+  );
+  return found ? found.key : card.id;
+}
+
+function asFindPrediction(cardIdx, lineIdx, currentText) {
+  const ws = asGetWorkspace();
+  const card = ws.cards[cardIdx];
+  if (!card) return [];
+  const stripped = asStripSpeaker(currentText);
+  if (!searchTokens(stripped).length) return [];
+  const extras = [];
+  asState.categories.forEach((cat) => {
+    [cat.draft, ...(cat.presentations || []).map((p) => p.data)].filter(Boolean).forEach((sp) => {
+      (sp.cards || []).forEach((c) => {
+        if (normSearch(c.title) === normSearch(card.title)) {
+          (c.lines || []).forEach((ln) => {
+            const clean = asStripSpeaker(ln);
+            if (clean) extras.push(clean);
+          });
+        }
+      });
+    });
+  });
+  return collectPredictions(stripped, asMatchLangKey(card), extras);
+}
+
+function asUpdateSuggestion(wrap, cardIdx, lineIdx, value) {
+  const prev = wrap.querySelector(".as-suggestions-list");
+  if (prev) prev.remove();
+  const tokens = searchTokens(asStripSpeaker(value));
+  if (!tokens.length) return;
+  const matches = asFindPrediction(cardIdx, lineIdx, value);
+  if (!matches.length) return;
+
+  const list = document.createElement("div");
+  list.className = "as-suggestions-list";
+  matches.forEach((item) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "as-suggestion-chip";
+    chip.innerHTML = highlightPredictionHtml(item.text, tokens);
+    chip.onmousedown = (e) => {
+      e.preventDefault();
       const ws = asGetWorkspace();
       const card = ws.cards[cardIdx];
-      if (!card) return "";
-
-      for (let j = 0; j < card.lines.length; j++) {
-        if (j === lineIdx) continue;
-        const candidate = String(card.lines[j] || "").trim();
-        if (candidate.length > typed.length && candidate.toLowerCase().startsWith(lower)) {
-          return candidate;
-        }
+      const prefixMatch = String(card.lines[lineIdx] || "").match(/^([^:\n]{1,28}:\s*)/);
+      const prefix = prefixMatch ? prefixMatch[1] : "";
+      card.lines[lineIdx] = prefix + item.text;
+      asEnsureTrailingLine(card);
+      if (ws.linkedLines[lineIdx] !== false && item.entry) {
+        ws.cards.forEach((otherCard, oIdx) => {
+          if (oIdx === cardIdx) return;
+          const tr = String(item.entry[asMatchLangKey(otherCard)] || "").trim();
+          if (tr) {
+            while (otherCard.lines.length <= lineIdx) otherCard.lines.push("");
+            const oPref = String(otherCard.lines[lineIdx] || "").match(/^([^:\n]{1,28}:\s*)/);
+            otherCard.lines[lineIdx] = (oPref ? oPref[1] : prefix) + tr;
+            asEnsureTrailingLine(otherCard);
+          }
+        });
       }
-      return "";
-    }
+      asSaveState();
+      asRenderCards();
+      const ed = document.querySelector(`.as-line-editor[data-card="${cardIdx}"][data-line="${lineIdx}"]`);
+      if (ed) asPlaceCaretAtEnd(ed);
+    };
+    list.appendChild(chip);
+  });
+  wrap.appendChild(list);
+}
 
-    function asUpdateSuggestion(wrap, cardIdx, lineIdx, value) {
-      const prev = wrap.querySelector(".as-suggestion-chip");
-      if (prev) prev.remove();
-
-      const match = asFindPrediction(cardIdx, lineIdx, value);
-      if (!match) return;
-
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "as-suggestion-chip";
-      chip.textContent = match;
-      chip.onmousedown = (e) => {
-        e.preventDefault();
-        const ws = asGetWorkspace();
-        const card = ws.cards[cardIdx];
-        card.lines[lineIdx] = match;
-        asEnsureTrailingLine(card);
-        asSaveState();
-        asRenderCards();
-        const ed = document.querySelector(`.as-line-editor[data-card="${cardIdx}"][data-line="${lineIdx}"]`);
-        if (ed) asPlaceCaretAtEnd(ed);
-      };
-      wrap.appendChild(chip);
-    }
     function asRenderDock() {
       const ws = asGetWorkspace();
       document.getElementById("as-active-line-label").textContent = `Línea ${asLineIdx + 1}`;
@@ -2790,7 +2922,9 @@
         return;
       }
 
-      const url = "https://wa.me" + encodeURIComponent(bloques.join("\n"));
+      const waBase = "https://wa.me" + "/?text=";
+const url = waBase + encodeURIComponent(bloques.join("\n"));
+
       window.open(url, "_blank", "noopener");
     };
 
