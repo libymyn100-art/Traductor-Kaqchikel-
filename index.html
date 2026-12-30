@@ -2312,10 +2312,16 @@
       asToast(`Guardada como "${name.trim()}"`);
     }
 
-    function asRenderSpeakers() {
+        function asRenderSpeakers() {
       const ws = asGetWorkspace();
+      if (!Array.isArray(ws.speakers) || ws.speakers.length < 2) {
+        ws.speakers = ["Juan", "Pedro"];
+      }
+      if (!Array.isArray(ws.cards)) ws.cards = asMakeDraft().cards;
+      if (!ws.linkedLines || typeof ws.linkedLines !== "object") ws.linkedLines = { 0: true };
       const wrap = document.getElementById("as-speakers-container");
       wrap.innerHTML = "";
+
 
       ws.speakers.forEach((name, idx) => {
         const item = document.createElement("span");
