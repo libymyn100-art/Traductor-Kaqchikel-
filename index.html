@@ -262,16 +262,25 @@
       text-align: center;
     }
     dialog {
-      width: min(880px, 95vw);
-      max-height: 86vh;
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      width: min(920px, 100vw);
+      max-width: 920px;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 auto;
+      border: none;
+      border-radius: 0;
       padding: calc(18px * var(--scale));
-      background: var(--card);
+      background: var(--bg);
       color: var(--text);
     }
 
-    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+      gap: calc(16px * var(--scale));
+    }
+
+    dialog::backdrop { background: var(--bg); }
 
     .glossary-top {
       display: flex;
@@ -279,7 +288,10 @@
       gap: 10px;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: calc(14px * var(--scale)) calc(18px * var(--scale));
     }
 
     .glossary-top input {
@@ -292,7 +304,14 @@
       font-size: calc(0.92rem * var(--scale));
     }
 
-    .table-wrap { overflow-x: auto; max-height: 55vh; }
+    .table-wrap {
+      flex: 1;
+      overflow: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -336,9 +355,10 @@
     .cell-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .dialog-footer {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: calc(12px * var(--scale)) calc(16px * var(--scale));
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -791,7 +811,8 @@
     <div class="status" id="status-msg"></div>
 
     <div class="bottom-actions">
-      <button type="button" class="btn-sky" id="btn-glossary">Glosario</button>
+      <button type="button" class="btn-sky" id="btn-glossary">Vocabulario</button>
+
       <button type="button" class="btn-teal" id="btn-sync">Sincronizar Firebase</button>
       <button type="button" class="btn-indigo" id="btn-backup">Backup</button>
       <button type="button" class="btn-amber" id="btn-restore">Restaurar backup</button>
@@ -806,7 +827,7 @@
 
   <dialog id="glossary-dialog">
     <div class="glossary-top">
-      <h2 style="margin:0;font-size:calc(1.1rem * var(--scale));">Glosario compartido</h2>
+      <h2 style="margin:0;font-size:calc(1.1rem * var(--scale));">Vocabulario compartido</h2>
       <input type="search" id="glossary-search" placeholder="Buscar palabra u oración..." />
       <button type="button" class="btn-neutral" id="btn-close-glossary">Cerrar</button>
     </div>
@@ -821,9 +842,10 @@
         <button type="button" class="btn-plum btn-mini" id="btn-open-personal">Glosario personal</button>
         <button type="button" class="btn-cyan btn-mini" id="btn-share-app">Compartir aplicación</button>
       </div>
-      <button type="button" class="btn-danger btn-mini" id="btn-clear-glossary">Vaciar glosario</button>
+      <button type="button" class="btn-danger btn-mini" id="btn-clear-glossary">Vaciar vocabulario</button>
     </div>
   </dialog>
+
 
   <dialog id="personal-dialog">
     <div class="glossary-top">
